@@ -1,0 +1,108 @@
+// UI kit: icons, mood characters, tiny charts, formatting, sheet/toast.
+(function (C) {
+  const ICONS = {
+    home: '<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',
+    mind: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    body: '<circle cx="12" cy="5" r="2"/><path d="M5 9.5c2.5.8 4.5 1 7 1s4.5-.2 7-1M12 10.5V14m0 0-3 6.5M12 14l3 6.5"/>',
+    money: '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M15 15h2.5"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".7"/>',
+    check: '<path d="m6 12.5 4 4 8-9"/>',
+    scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0M12 9.5l1-1.5"/>',
+    bowl: '<path d="M4 11h16a8 8 0 0 1-16 0zM9 7c0-1 1-1.5 1-2.5M13 7c0-1 1-1.5 1-2.5"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/>',
+    pen: '<path d="M15 5l4 4L9 19H5v-4zM13 7l4 4"/>',
+    brief: '<rect x="3.5" y="7" width="17" height="12" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
+    yoga: '<circle cx="12" cy="5" r="2"/><path d="M12 8v5m0 0-5 3h10l-5-3M7 10l5-1 5 1"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9S10.5 4.5 8 5.5 9 9 12 9zm0 0s1.5-4.5 4-3.5S15 9 12 9z"/>',
+    coin: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+    lang: '<path d="M4 6h16v10H9l-4 3.5V16H4z"/><path d="m9.5 13.5 2.5-6 2.5 6M10.5 11.5h3"/>',
+    car: '<path d="M5 16v2.5M19 16v2.5M4 16h16v-3.5L18 8H6l-2 4.5z"/><circle cx="8" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
+    back: '<path d="m14.5 5-7 7 7 7"/>',
+    right: '<path d="m9.5 5 7 7-7 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16"/>',
+    bag: '<path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    cart: '<path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>',
+    bus: '<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/>',
+    home2: '<path d="M5 10v9h14v-9M3 11l9-7 9 7"/>',
+    dots: '<circle cx="6" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="18" cy="12" r=".8"/>',
+    leaf: '<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l7-7"/>',
+    spark: '<path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/>',
+    trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>',
+    download: '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>',
+    upload: '<path d="M12 15V4m0 0L8 8m4-4 4 4M5 19h14"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+    camera: '<rect x="3.5" y="7" width="17" height="12" rx="3"/><circle cx="12" cy="13" r="3.2"/><path d="M9 7l1.5-2.5h3L15 7"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  };
+  const icon = (name, attrs = '') => '<svg class="i" viewBox="0 0 24 24" ' + attrs + '>' + (ICONS[name] || ICONS.dots) + '</svg>';
+
+  const E = 'stroke="#2a2a2a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const Dt = 'fill="#2a2a2a"';
+  const MOODS = [
+    { k: '기쁨', c: '#FFD84D', r: '58% 42% 50% 50% / 55% 55% 45% 45%', f: `<path d="M21 27l4 2.5-4 2.5M39 27l-4 2.5 4 2.5" ${E}/><path d="M26 37q4 4 8 0" ${E}/>` },
+    { k: '행복', c: '#FFAFC0', r: '50% 50% 46% 54% / 60% 52% 48% 40%', f: `<path d="M21 30q3-4 6 0M33 30q3-4 6 0" ${E}/><path d="M26 36q4 4.5 8 0" ${E}/>` },
+    { k: '뿌듯', c: '#FFB07A', r: '45% 55% 52% 48% / 50% 45% 55% 50%', f: `<path d="M20 29q3.5 3 7 0M33 29q3.5 3 7 0" ${E}/><path d="M25 36q5 5 10 0z" fill="#2a2a2a"/>` },
+    { k: '평온', c: '#9DD6B2', r: '50% 50% 40% 40% / 60% 60% 40% 40%', f: `<path d="M21 30q3 3 6 0M33 30q3 3 6 0" ${E}/><path d="M27 37q3 2 6 0" ${E}/>` },
+    { k: '피곤', c: '#D3D6DB', r: '60% 60% 45% 45% / 70% 70% 30% 30%', f: `<path d="M20 31h7M33 31h7" ${E}/><path d="M27 38h6" ${E}/>` },
+    { k: '불안', c: '#BEAEF0', r: '52% 48% 55% 45% / 48% 55% 45% 52%', f: `<circle cx="23" cy="29" r="2" ${Dt}/><circle cx="37" cy="29" r="2" ${Dt}/><path d="M26 38q1.5-2 3 0t3 0 3 0" ${E}/>` },
+    { k: '슬픔', c: '#86ABEF', r: '50% 50% 50% 50% / 62% 62% 38% 38%', f: `<circle cx="23" cy="30" r="2" ${Dt}/><circle cx="37" cy="30" r="2" ${Dt}/><path d="M27 39q3-3 6 0" ${E}/>` },
+    { k: '우울', c: '#AEB3BD', r: '55% 45% 48% 52% / 52% 48% 52% 48%', f: `<path d="M20 30q3.5-2 7 0M33 30q3.5-2 7 0" ${E}/><path d="M27 39q3-2 6 0" ${E}/>` },
+    { k: '화남', c: '#F28383', r: '46% 54% 50% 50% / 56% 50% 50% 44%', f: `<path d="M19 25l7 3M41 25l-7 3" ${E}/><circle cx="24" cy="31" r="2" ${Dt}/><circle cx="36" cy="31" r="2" ${Dt}/><path d="M26 39q4-3.5 8 0" ${E}/>` },
+  ];
+  const blob = (i, s) => { const m = MOODS[i]; return `<span class="blob" style="width:${s}px;height:${Math.round(s * .88)}px;background:${m.c};border-radius:${m.r}"><svg viewBox="0 0 60 53">${m.f}</svg></span>`; };
+
+  function spark(values, h = 56, w = 300) {
+    if (!values || values.length < 2) return `<div class="t-cap1 c3" style="height:${h}px;display:flex;align-items:center;justify-content:center">기록이 2개 이상 쌓이면 그래프가 보여요</div>`;
+    const min = Math.min(...values) - .3, max = Math.max(...values) + .3;
+    const pts = values.map((v, i) => [(i / (values.length - 1)) * w, 4 + (1 - (v - min) / (max - min)) * (h - 10)]);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const last = pts[pts.length - 1];
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block;overflow:visible" preserveAspectRatio="none">
+      <path d="${d} L${w} ${h} L0 ${h}Z" fill="var(--accent)" opacity=".10"/>
+      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="var(--accent)" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function ring(pct, size = 52) {
+    const r = size / 2 - 4, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct)) / 100;
+    return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px;flex:none"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--fill2)" stroke-width="5"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+  }
+  const prog = pct => `<div class="prog"><i style="width:${Math.max(0, Math.min(100, pct || 0)).toFixed(1)}%"></i></div>`;
+  const steps = (n, on) => '<div class="steps">' + Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('') + '</div>';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const fmtWon = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n || 0)).toLocaleString('ko-KR');
+  const fmtKg = n => n == null ? '–' : (Math.round(n * 10) / 10).toFixed(1);
+  const fmtDelta = n => n == null ? '' : (n > 0 ? '▲ ' : n < 0 ? '▼ ' : '') + Math.abs(n).toFixed(1) + 'kg';
+  const ymLabel = ym => { const [y, m] = ym.split('-'); return y + '년 ' + Number(m) + '월'; };
+  const nl2br = s => esc(s).replace(/\n/g, '<br>');
+
+  function sheet(html, bind) {
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = '<div class="grab"></div>' + html;
+    document.body.append(scrim, el);
+    requestAnimationFrame(() => { scrim.classList.add('show'); el.classList.add('show'); });
+    const close = () => { scrim.classList.remove('show'); el.classList.remove('show'); setTimeout(() => { scrim.remove(); el.remove(); }, 250); };
+    scrim.onclick = close;
+    el.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+    if (bind) bind(el, close);
+    const first = el.querySelector('input[autofocus]'); if (first) setTimeout(() => first.focus(), 260);
+    return close;
+  }
+  function toast(msg) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t);
+    setTimeout(() => t.remove(), 1800);
+  }
+  const nav = (title, right = '', back = 'history') => `<div class="nav"><button class="icon-btn glass" data-back="${back}" aria-label="뒤로">${icon('back')}</button><div class="t-head">${esc(title)}</div><div class="side">${right}</div></div>`;
+  function download(name, text, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const num = v => { const n = Number(String(v).replace(/[^\d.-]/g, '')); return isFinite(n) ? n : 0; };
+
+  C.kit = { ICONS, icon, MOODS, blob, spark, ring, prog, steps, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
+})(window.C = window.C || {});

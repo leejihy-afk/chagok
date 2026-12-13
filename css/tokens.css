@@ -1,0 +1,35 @@
+/* ===== 차곡 design tokens ===== */
+:root{
+  --bg:#EFEEED;--glass:rgba(255,255,255,.46);--edge:rgba(255,255,255,.45);
+  --shadow:0 12px 32px rgba(40,30,20,.07),0 1px 3px rgba(40,30,20,.04);
+  --text:#161616;--text2:#5E5E64;--text3:#8E8E93;--line:rgba(22,22,22,.08);
+  --fill:rgba(255,255,255,.6);--fill2:rgba(22,22,22,.05);
+  --accent:#FF6A2B;--accentTint:rgba(255,106,43,.12);--onAccent:#fff;--good:#20A77A;--goodTint:rgba(32,167,122,.12);--warn:#E5484D;
+  --sheet:rgba(250,249,248,.92);
+  --b1:#FF7A3D;--b1o:.40;--b2:#FFC7A6;--b2o:.50;--b3:#B9C4FF;--b3o:.40;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0E0E10;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.08);
+    --shadow:0 12px 32px rgba(0,0,0,.45);
+    --text:#F3F3F3;--text2:#B3B3B8;--text3:#8A8A90;--line:rgba(255,255,255,.08);
+    --fill:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.06);
+    --accent:#FF7A3D;--accentTint:rgba(255,122,61,.18);--good:#3CC497;--goodTint:rgba(60,196,151,.16);--warn:#FF6B70;
+    --sheet:rgba(28,28,30,.94);
+    --b1:#FF7A3D;--b1o:.28;--b2:#7A3A20;--b2o:.40;--b3:#3A4590;--b3o:.45;
+    color-scheme:dark;
+  }
+}
+/* type scale (mobile) */
+.t-display{font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.8px}
+.t-title1{font-size:22px;line-height:30px;font-weight:700;letter-spacing:-.5px}
+.t-title2{font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px}
+.t-head{font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.2px}
+.t-body{font-size:15px;line-height:22px;font-weight:400}
+.t-callout{font-size:14px;line-height:20px;font-weight:500}
+.t-cap1{font-size:12px;line-height:16px;font-weight:500}
+.t-cap2{font-size:11px;line-height:14px;font-weight:500}
+.c2{color:var(--text2)}.c3{color:var(--text3)}.ca{color:var(--accent)}.cg{color:var(--good)}
+.unit{font-size:15px;font-weight:500;letter-spacing:0;margin-left:2px}
