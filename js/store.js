@@ -11,7 +11,7 @@
       profile: { heightCm: null, birthYear: null, activity: 'mid', startWeight: null, startDate: null, salary: null },
       settings: { weeklyBudget: 120000, coffeePrice: 3300, salaryDay: 10, motto: '원래의 나로 돌아가는 해' },
       diary: {}, weights: {}, meals: {}, reading: {},
-      events: [], spends: [], fixed: [], installments: [],
+      events: [], spends: [], fixed: [], fixedPaid: {}, installments: [],
       mom: { total: 0, balance: 0, payment: 600000, principal: 500000, day: 10, paidMonths: [] },
       savings: { name: '', start: null, end: null, monthly: 0, day: 11, balance: 0, lastPaidYM: null },
       goals: [], books: [],
@@ -28,6 +28,7 @@
       if (!(k in out) || out[k] == null) out[k] = d[k];
       else if (isObj(d[k]) && isObj(out[k]) && ['profile', 'settings', 'mom', 'savings'].includes(k)) out[k] = Object.assign({}, d[k], out[k]);
     });
+    out.fixed = out.fixed.map((f, i) => f && !f.id ? Object.assign({}, f, { id: 'fx' + i }) : f); // stable ids for legacy items
     out.version = VERSION;
     return out;
   }

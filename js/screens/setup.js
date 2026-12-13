@@ -9,6 +9,7 @@
     const ph = f.ph ? ` placeholder="${K.esc(f.ph)}"` : '';
     let input;
     if (f.type === 'select') input = `<select data-k="${f.k}">${f.options.map(([ov, ol]) => `<option value="${K.esc(ov)}" ${String(ov) === String(val) ? 'selected' : ''}>${K.esc(ol)}</option>`).join('')}</select>`;
+    else if (f.type === 'toggle') return `<label class="field toggle"><span class="t-cap1">${K.esc(f.label)}</span><input type="checkbox" class="sw" data-k="${f.k}" ${val === false ? '' : 'checked'}></label>${f.hint ? `<div class="hint">${K.esc(f.hint)}</div>` : ''}`;
     else if (f.type === 'area') input = `<textarea data-k="${f.k}" rows="3"${ph}>${K.esc(val)}</textarea>`;
     else if (f.type === 'num') input = `<input data-k="${f.k}" data-num="1" ${f.money ? 'data-money="1" inputmode="numeric"' : 'inputmode="decimal"'} value="${val === '' ? '' : K.esc(f.money ? Number(val).toLocaleString('ko-KR') : val)}"${ph}>`;
     else input = `<input data-k="${f.k}" type="${f.type || 'text'}" value="${K.esc(val)}"${ph}>`;
@@ -20,7 +21,7 @@
     fields.forEach(f => {
       const el = root.querySelector(`[data-k="${f.k}"]`); if (!el) return;
       const raw = el.value.trim();
-      out[f.k] = f.type === 'num' ? (raw === '' ? null : K.num(raw)) : raw;
+      out[f.k] = f.type === 'toggle' ? el.checked : f.type === 'num' ? (raw === '' ? null : K.num(raw)) : raw;
     });
     return out;
   }

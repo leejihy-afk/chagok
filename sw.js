@@ -1,5 +1,5 @@
 // Offline cache. Network-first so updates show up on next open; cache is the fallback.
-const CACHE = 'chagok-v4';
+const CACHE = 'chagok-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/components.css',

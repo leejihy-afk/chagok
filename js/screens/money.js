@@ -36,6 +36,28 @@
   const spendRow = s => `<div class="li tap" data-sp="${s.id}"><div class="ibox">${K.icon(CAT_ICON[s.category] || 'dots')}</div><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(s.memo || s.category)}</div><div class="t-cap1 c3">${s.category} · ${D.short(D.parseDay(s.date))}</div></div><div class="end t-head">−${K.fmtWon(s.amount)}</div></div>`;
   const setupHint = (txt, edit) => `<button class="btn btn-text btn-s" data-edit="${edit}" style="padding:0">${txt}</button>`;
 
+  // ---------- 이번 달 나가는 날 ----------
+  function payCard(st, now) {
+    const p = M.payDays(st, now);
+    const range = `${p.start.getMonth() + 1}.${p.start.getDate()} ~ ${p.end.getMonth() + 1}.${p.end.getDate()}`;
+    const row = x => {
+      const d = D.parseDay(x.date);
+      const right = x.status === 'done' ? `<button class="tick done" data-pd="${x.id}" aria-label="체크 취소">${K.icon('check')}</button>`
+        : x.status === 'today' ? `<span class="badge">오늘</span>` : x.status === 'late' ? `<span class="badge w">지났어요</span>` : `<span class="badge n">D-${x.dday}</span>`;
+      const sub = (x.amount ? won(x.amount) : '금액은 그달마다 달라요') + (x.how === 'card' ? ' · 카드' : '') + (x.check ? '' : ' · 체크 안 함');
+      return `<div class="li pay ${x.status} ${x.check ? 'tap' : ''}" ${x.check ? `data-pd="${x.id}"` : ''}>
+        <div class="pay-day"><b>${d.getDate()}</b><span>${D.WD[d.getDay()]}</span></div>
+        <div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(x.name)}</div><div class="t-cap1 c3">${sub}</div></div>${right}</div>`;
+    };
+    const head = `<div class="card-h"><span class="t-cap1 c2">이번 달 나가는 날 · ${range}</span>${setupHint('관리', 'fixed')}</div>`;
+    if (!p.items.length) return `<div class="card glass">${head}<div class="empty-note">설정의 고정 지출에 나가는 날을 넣으면<br>여기에 날짜순으로 보여요</div></div>`;
+    const sum = p.remaining ? (p.remainingSum ? won(p.remainingSum) : '') + (p.remainingUnknown ? (p.remainingSum ? ' + ' : '') + '카드값' : '') : '';
+    return `<div class="card glass" style="padding-bottom:6px">${head}
+      <div class="row" style="margin-bottom:12px;align-items:baseline"><span class="t-title2">${p.remaining ? p.remaining + '건 남았어요' : '이번 달은 다 나갔어요'}</span><span class="t-cap1 c2" style="margin-left:auto">${sum}</span></div>
+      ${p.items.length <= 10 ? K.steps(p.items.length, p.doneCount) : K.prog((p.doneCount / p.items.length) * 100)}
+      <div style="margin-top:8px">${p.items.map(row).join('')}</div></div>`;
+  }
+
   C.screens.money = {
     tab: true,
     render(st) {
@@ -50,7 +72,8 @@
       const sv = st.savings;
       const svs = M.savingsStatus(sv, now);
       const recent = st.spends.slice().sort((a, b) => b.date.localeCompare(a.date) || 0).slice(0, 3);
-      const ymNow = D.ym(now);
+      const momItem = M.payDays(st, now).items.find(x => x.kind === 'mom');
+      const momPaid = momItem ? momItem.paid : st.mom.paidMonths.includes(D.ym(now));
       const lightNext = inst.changes.find(c => c.monthly < inst.monthlyNow);
 
       return `<div class="hdr"><h1 class="t-title1">돈</h1><button class="btn btn-s btn-secondary" id="sAdd">${K.icon('plus')}지출</button></div>
@@ -62,6 +85,7 @@
           <div class="divider"></div>
           <div class="bars">${hist.map((h, i) => `<div class="${i === hist.length - 1 ? 'now' : ''}"><span class="t-cap2 c3">${h.used ? Math.round(h.used / 1000) + 'k' : ''}</span><i style="height:${Math.max(4, (h.used / maxH) * 64)}px"></i><span class="t-cap2 ${i === hist.length - 1 ? 'ca' : 'c3'}">${h.label}</span></div>`).join('')}</div>
         </div>
+        ${payCard(st, now)}
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">이번 달 흐름</span><span class="t-cap1 c3">${cyc.start.getMonth() + 1}.${cyc.start.getDate()} – ${cyc.end.getMonth() + 1}.${cyc.end.getDate()}</span></div>
           ${st.profile.salary ? `
@@ -87,7 +111,7 @@
           ${mom.setup ? `<div class="row" style="margin-bottom:10px"><span class="t-title2">${Math.round(mom.pct)}<span class="unit">% 갚았어요</span></span><span class="end t-cap1 c3">남은 ${won(st.mom.balance)}</span></div>
             ${K.prog(mom.pct)}
             <div class="t-callout c2" style="margin-top:10px">${mom.done ? '다 갚았어요. 정말 수고했어요.' : K.ymLabel(mom.endYM) + ' 완납 예정 · ' + mom.remainingCount + '번 남음'}</div>
-            ${!mom.done || st.mom.paidMonths.includes(ymNow) ? `<button class="btn btn-m ${st.mom.paidMonths.includes(ymNow) ? 'btn-tertiary' : 'btn-secondary'} btn-block" id="momPay" style="margin-top:12px">${st.mom.paidMonths.includes(ymNow) ? K.icon('check') + '이번 달 드렸어요' : '이번 달 ' + K.fmtWon(st.mom.payment) + '원 드렸어요'}</button>` : ''}`
+            ${momItem ? `<button class="btn btn-m ${momPaid ? 'btn-tertiary' : 'btn-secondary'} btn-block" id="momPay" style="margin-top:12px">${momPaid ?K.icon('check') + '이번 달 드렸어요' : '이번 달 ' + K.fmtWon(st.mom.payment) + '원 드렸어요'}</button>` : ''}`
           : '<div class="empty-note">남은 금액을 입력하면 완납 예정일을 계산해요</div>'}
         </div>
         <div class="card glass">
@@ -107,7 +131,10 @@
       root.querySelectorAll('[data-sp]').forEach(r => r.onclick = () => spendSheet(st.spends.find(s => s.id === r.dataset.sp)));
       root.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => C.settings.EDITORS[b.dataset.edit](C.app.st));
       const mp = root.querySelector('#momPay');
-      if (mp) mp.onclick = () => { const y = D.ym(new Date()); C.app.save(s => { if (s.mom.paidMonths.includes(y)) M.unpayMom(s.mom, y); else M.payMom(s.mom, y); }); C.app.refresh(); };
+      // mom button and pay-day rows share one toggle, so Home, this card and the mom card always agree
+      const toggle = id => { C.app.save(s => { const it = M.payDays(s, new Date()).items.find(x => x.id === id); if (it) M.togglePay(s, it, D.dayKey(new Date())); }); C.app.refresh(); };
+      if (mp) mp.onclick = () => toggle('mom');
+      root.querySelectorAll('.li[data-pd], .tick[data-pd]').forEach(r => r.onclick = ev => { ev.stopPropagation(); toggle(r.dataset.pd); });
     },
   };
 

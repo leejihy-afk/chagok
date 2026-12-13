@@ -9,18 +9,25 @@
   // list editor sheet for fixed costs / installments
   function listSheet(kind) {
     const cfg = kind === 'fixed'
-      ? { title: '고정 지출', fields: [{ k: 'name', label: '이름', type: 'text', ph: '예: 월세' }, { k: 'amount', label: '금액', unit: '원', type: 'num', money: 1 }, { k: 'day', label: '나가는 날', unit: '일', type: 'num' }, { k: 'how', label: '결제 방법', type: 'select', options: [['account', '계좌'], ['card', '카드']] }],
-        sub: x => won(x.amount) + (x.day ? ' · 매달 ' + x.day + '일' : '') + (x.how === 'card' ? ' · 카드' : '') }
+      ? { title: '고정 지출', fields: [{ k: 'name', label: '이름', type: 'text', ph: '예: 월세' },
+          { k: 'amount', label: '금액 (선택)', unit: '원', type: 'num', money: 1, ph: '카드값처럼 매달 다르면 비워두세요' },
+          { k: 'day', label: '나가는 날 (매달)', unit: '일', type: 'num', ph: '예: 25' },
+          { k: 'how', label: '결제 방법', type: 'select', options: [['account', '계좌'], ['card', '카드']] },
+          { k: 'check', label: '그날 오늘 체크에 띄우기', type: 'toggle', hint: '보험처럼 체크가 필요 없는 건 끄면 돼요.' }],
+        sub: x => (x.amount ? won(x.amount) : '금액 매달 달라요') + (x.day ? ' · 매달 ' + x.day + '일' : ' · 날짜 없음') + (x.how === 'card' ? ' · 카드' : '') + (x.check === false ? ' · 체크 안 함' : ''),
+        order: x => +x.day || 99 }
       : { title: '할부', fields: [{ k: 'name', label: '이름', type: 'text', ph: '예: 노트북' }, { k: 'total', label: '총 금액', unit: '원', type: 'num', money: 1 }, { k: 'months', label: '할부 개월', unit: '개월', type: 'num' }, { k: 'startYM', label: '첫 결제 달', type: 'month', hint: '이 달부터 매달 1회차씩 자동으로 넘어가요.' }],
         sub: x => { const s = C.money.installmentStatus(x, new Date()); return won(s.monthly) + '/월 · ' + s.remainingCount + '회 남음' + (s.endYM ? ' · ' + K.ymLabel(s.endYM) + ' 끝' : ''); } };
     const draw = () => {
-      const list = C.app.st[kind];
-      return `<h3 class="t-title2">${cfg.title}</h3><div class="card glass" style="padding:4px 16px">${list.length ? list.map((x, i) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
+      // shown sorted (fixed costs by day); data-i keeps the stored index for editing
+      const list = C.app.st[kind].map((x, i) => [x, i]);
+      if (cfg.order) list.sort((a, b) => cfg.order(a[0]) - cfg.order(b[0]) || a[1] - b[1]);
+      return `<h3 class="t-title2">${cfg.title}</h3><div class="card glass" style="padding:4px 16px">${list.length ? list.map(([x, i]) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
         <div class="acts"><button class="btn btn-m btn-tertiary" data-close>닫기</button><button class="btn btn-m btn-secondary" data-add>${K.icon('plus')}추가</button></div>`;
     };
     const open = () => K.sheet(draw(), (el, close) => {
       const edit = i => {
-        const cur = i == null ? (kind === 'fixed' ? { how: 'account' } : { startYM: D.ym(new Date()) }) : C.app.st[kind][i];
+        const cur = i == null ? (kind === 'fixed' ? { how: 'account', check: true } : { startYM: D.ym(new Date()) }) : C.app.st[kind][i];
         close();
         F().formSheet(i == null ? cfg.title + ' 추가' : cfg.title + ' 수정', cfg.fields, cur, v => {
           C.app.save(s => { if (i == null) s[kind].push(Object.assign({ id: C.store.uid() }, v)); else Object.assign(s[kind][i], v); });

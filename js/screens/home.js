@@ -49,8 +49,13 @@
       { id: 'diary', label: '마음일기', icon: 'pen', done: !!st.diary[t] },
     ];
     const extra = [];
-    if (st.mom.total && (st.mom.balance > 0 || st.mom.paidMonths.includes(ymNow)) && dom >= st.mom.day) extra.push({ id: 'mom', label: '엄마께 ' + K.fmtWon(st.mom.payment) + '원 드리기', done: st.mom.paidMonths.includes(ymNow) });
-    if (st.savings.monthly && dom >= st.savings.day) extra.push({ id: 'sav', label: (st.savings.name || '적금') + ' ' + K.fmtWon(st.savings.monthly) + '원 넣기', done: st.savings.lastPaidYM === ymNow });
+    // Pay days: from the due day until checked within this salary cycle; a checked one stays visible for the rest of the day.
+    C.money.payDays(st, now).items.filter(x => x.check && x.date <= t && (x.status !== 'done' || x.paidOn === t)).forEach(x => {
+      const amt = x.amount ? K.fmtWon(x.amount) + '원' : '';
+      const label = x.kind === 'mom' ? '엄마께 ' + amt + ' 드리기' : x.kind === 'sav' ? x.name + ' ' + amt + ' 넣기' : amt ? x.name + ' ' + amt : x.name + ' 결제일';
+      const sub = x.status === 'late' ? (+x.date.slice(8)) + '일이었어요' : x.kind !== 'fixed' ? '' : !x.amount ? '금액 확인하고 체크해요' : x.how === 'card' ? '카드 결제' : '계좌 자동이체';
+      extra.push({ id: 'pay:' + x.id, label, sub, done: x.status === 'done' });
+    });
     st.events.filter(e => e.kind === 'pilates' && e.date === t && e.status !== 'cancelled').forEach(e => extra.push({ id: 'pil:' + e.id, label: '필라테스 다녀왔어요' + (e.time ? ' · ' + e.time : ''), done: e.status === 'done' }));
     return { main, extra };
   }
@@ -87,7 +92,7 @@
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">오늘 체크</span><span class="t-cap1 ca">${doneN} / 4</span></div>
           <div class="checks">${main.map(c => `<button class="chk ${c.done ? 'done' : ''}" data-chk="${c.id}"><span class="o">${K.icon(c.done ? 'check' : c.icon)}</span>${c.label}</button>`).join('')}</div>
-          ${extra.length ? `<div class="divider"></div><div class="extra-checks">${extra.map(c => `<div class="li"><button class="tick ${c.done ? 'done' : ''}" data-x="${c.id}" aria-label="체크">${K.icon('check')}</button><div class="grow t-callout ${c.done ? 'done-text' : ''}">${K.esc(c.label)}</div></div>`).join('')}</div>` : ''}
+          ${extra.length ? `<div class="divider"></div><div class="extra-checks">${extra.map(c => `<div class="li"><button class="tick ${c.done ? 'done' : ''}" data-x="${c.id}" aria-label="체크">${K.icon('check')}</button><div class="grow"><div class="t-callout ${c.done ? 'done-text' : ''}">${K.esc(c.label)}</div>${c.sub ? `<div class="t-cap1 c3">${K.esc(c.sub)}</div>` : ''}</div></div>`).join('')}</div>` : ''}
         </div>
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">다가오는 일정</span><button class="btn btn-text btn-s" id="addEv">${K.icon('plus')}추가</button></div>
@@ -119,10 +124,9 @@
         else if (id === 'read') { const on = !C.app.st.reading[t]; C.app.save(s => { if (on) s.reading[t] = true; else delete s.reading[t]; }); C.app.refresh(); if (on) K.toast('오늘도 한 페이지 쌓았어요'); }
       });
       root.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
-        const id = b.dataset.x, ymNow = D.ym(new Date());
+        const id = b.dataset.x;
         C.app.save(s => {
-          if (id === 'mom') { if (s.mom.paidMonths.includes(ymNow)) C.money.unpayMom(s.mom, ymNow); else C.money.payMom(s.mom, ymNow); }
-          else if (id === 'sav') { if (s.savings.lastPaidYM === ymNow) { s.savings.balance -= s.savings.monthly; s.savings.lastPaidYM = D.addMonthsYM(ymNow, -1); } else C.money.paySavings(s.savings, ymNow); }
+          if (id.startsWith('pay:')) { const it = C.money.payDays(s, new Date()).items.find(x => x.id === id.slice(4)); if (it) C.money.togglePay(s, it, todayKey()); }
           else if (id.startsWith('pil:')) { const e = s.events.find(x => x.id === id.slice(4)); e.status = e.status === 'done' ? 'planned' : 'done'; }
         });
         C.app.refresh();

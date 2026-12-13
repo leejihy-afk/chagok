@@ -82,5 +82,55 @@
     return { salary, fixed, installments, living, coffee, margin: salary - fixed - installments - living - coffee };
   }
 
-  C.money = { CATS, BUDGET_CATS, weekSpend, weeklyHistory, installmentStatus, installmentsSummary, momStatus, payMom, unpayMom, savingsStatus, paySavings, monthlyMargin, monthsBetween };
+  // ---------- pay days: what leaves the account in this salary cycle ----------
+  // A monthly "day" inside the cycle that starts on payday: days on/after payday fall in the start month,
+  // earlier days in the next month. Day 31 etc. clamp to the month end.
+  function dueInCycle(day, start, salaryDay) {
+    const y = start.getFullYear(), m = start.getMonth() + (day >= salaryDay ? 0 : 1);
+    return new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()));
+  }
+  function payDays(st, now) {
+    now = now || new Date();
+    const sd = (st.settings && st.settings.salaryDay) || 10;
+    const { start, end } = D.salaryCycle(now, sd);
+    const today = D.dayKey(now), items = [];
+    const due = day => dueInCycle(+day, start, sd);
+    const mom = st.mom || {};
+    if (mom.total && mom.day) {
+      const ymM = D.ym(due(mom.day)), paid = (mom.paidMonths || []).includes(ymM);
+      if (mom.balance > 0 || paid) items.push({ kind: 'mom', id: 'mom', name: '엄마께 드리기', amount: mom.payment || 0, how: 'account', check: true, paid, date: D.dayKey(due(mom.day)) });
+    }
+    const sv = st.savings || {};
+    if (sv.monthly && sv.day) items.push({ kind: 'sav', id: 'sav', name: sv.name || '적금', amount: sv.monthly, how: 'account', check: true, paid: !!sv.lastPaidYM && sv.lastPaidYM >= D.ym(due(sv.day)), date: D.dayKey(due(sv.day)) });
+    const fp = st.fixedPaid || {};
+    (st.fixed || []).forEach(f => {
+      if (!f.day) return;
+      const date = D.dayKey(due(f.day)), mark = fp[f.id] && fp[f.id].due === date ? fp[f.id] : null, check = f.check !== false;
+      // without a check, past ones simply count as gone
+      items.push({ kind: 'fixed', id: f.id, name: f.name || '고정 지출', amount: +f.amount || 0, how: f.how, check, paid: !!mark || (!check && date < today), paidOn: mark ? mark.on : null, date });
+    });
+    items.forEach(x => {
+      if (x.kind !== 'fixed') x.paidOn = x.paid && fp[x.id] && fp[x.id].due === x.date ? fp[x.id].on : null;
+      x.dday = D.daysBetween(now, D.parseDay(x.date)); x.status = x.paid ? 'done' : x.date === today ? 'today' : x.date < today ? 'late' : 'soon'; });
+    const rank = { mom: 0, sav: 1, fixed: 2 }, order = new Map(items.map((x, i) => [x, i]));
+    items.sort((a, b) => a.date.localeCompare(b.date) || rank[a.kind] - rank[b.kind] || order.get(a) - order.get(b));
+    const left = items.filter(x => x.status !== 'done');
+    return { start, end, items, doneCount: items.length - left.length, remaining: left.length,
+      remainingSum: left.reduce((a, x) => a + (x.amount || 0), 0), remainingUnknown: left.filter(x => !x.amount).length };
+  }
+  function markFixed(st, id, due, on) { st.fixedPaid = st.fixedPaid || {}; st.fixedPaid[id] = { due, on }; return st; }
+  function unmarkFixed(st, id) { if (st.fixedPaid) delete st.fixedPaid[id]; return st; }
+  // Check / uncheck one pay-day item (mom, savings or a fixed cost) for its due date in this cycle.
+  function togglePay(st, item, todayKey) {
+    const ymD = item.date.slice(0, 7);
+    if (item.kind === 'mom') { if (item.paid) unpayMom(st.mom, ymD); else payMom(st.mom, ymD); }
+    else if (item.kind === 'sav') {
+      if (item.paid) { st.savings.balance = Math.max(0, (st.savings.balance || 0) - (st.savings.monthly || 0)); st.savings.lastPaidYM = D.addMonthsYM(ymD, -1); }
+      else paySavings(st.savings, ymD);
+    }
+    if (item.paid) unmarkFixed(st, item.id); else markFixed(st, item.id, item.date, todayKey);
+    return st;
+  }
+
+  C.money = { CATS, BUDGET_CATS, weekSpend, weeklyHistory, installmentStatus, installmentsSummary, momStatus, payMom, unpayMom, savingsStatus, paySavings, monthlyMargin, monthsBetween, payDays, markFixed, unmarkFixed, togglePay };
 })(window.C = window.C || {});
