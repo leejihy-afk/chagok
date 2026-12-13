@@ -45,9 +45,8 @@
   const goalRow = (g, st) => {
     const s = summary(g, st);
     return `<div class="li tap" data-goal="${g.id}" style="align-items:flex-start"><div class="ibox">${K.icon(g.icon || 'target')}</div>
-      <div class="grow" style="min-width:0"><div class="row" style="gap:6px"><span class="t-head ellip">${K.esc(g.title)}</span>${s.badge}</div>
-      <div class="t-cap1 c3 ellip" style="margin:2px 0 8px">${K.esc(s.sub)}</div>${s.bar}</div>
-      <div class="end t-cap1 c2" style="padding-top:2px">${s.value}</div></div>`;
+      <div class="grow" style="min-width:0"><div class="row" style="gap:6px"><span class="t-head ellip">${K.esc(g.title)}</span>${s.badge}<span class="t-cap1 c2" style="margin-left:auto;flex:none;padding-left:8px">${s.value}</span></div>
+      <div class="t-cap1 c3 ellip" style="margin:2px 0 8px">${K.esc(s.sub)}</div>${s.bar}</div></div>`;
   };
 
   C.screens.goals = {
@@ -347,6 +346,7 @@
         <div class="t-cap1 c3 sub-h">${ys} 책장</div>
         <div class="card glass"><div class="shelf">${Array.from({ length: 12 }, (_, i) => {
           const ym = ys + '-' + String(i + 1).padStart(2, '0'); const inM = done.filter(x => x.month === ym); const b = inM.find(x => x.cover) || inM[0];
+          if (!b && i === curM && reading[0]) { const r = reading.find(x => x.cover) || reading[0]; return `<div class="now reading" data-menu="${r.id}">${r.cover ? `<img src="${K.esc(r.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>읽는 중</span></div>`; }
           return `<div class="${b ? (b.cover ? 'has' : 'filled') : ''} ${i === curM && !b ? 'now' : ''}" ${b ? `data-menu="${b.id}"` : ''}>${b && b.cover ? `<img src="${K.esc(b.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.replace('has','filled');this.remove()">` : ''}${inM.length > 1 ? `<span class="cnt">${inM.length}</span>` : ''}<span>${i + 1}월</span></div>`;
         }).join('')}</div></div>
         ${done.length ? `<div class="t-cap1 c3 sub-h">다 읽은 책</div><div class="card glass" style="padding:4px 16px">${done.slice().sort((a, b) => b.month.localeCompare(a.month)).map(b => `<div class="li tap" data-menu="${b.id}">${coverHTML(b, 'sm')}<div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(b.title)}</div><div class="t-cap1" style="color:var(--accent)">${stars(b.rating)}</div>${b.line ? `<div class="t-cap1 c2 ellip">${K.esc(b.line)}</div>` : ''}</div><div class="end t-cap1 c3">${Number(b.month.slice(5))}월</div></div>`).join('')}</div>` : ''}`;
