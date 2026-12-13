@@ -208,3 +208,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .empty-note::before{content:"!";display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 auto 6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;font-size:12px;line-height:1;font-weight:700}
 .empty-note.loading::before{display:none}
 .grow{flex:1;min-width:0}
+/* book covers (v1.2): <img> over the icon so broken links fall back to the icon */
+.cover{position:relative}
+.cover img,.shelf>div img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shelf>div{position:relative}
+.shelf>div>span{position:relative}
+.shelf .filled{background:var(--accentTint);color:var(--accent);box-shadow:none;cursor:pointer}
+.shelf .has{cursor:pointer}
+.shelf .cnt{position:absolute!important;top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;line-height:16px;text-align:center;text-shadow:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}

@@ -218,11 +218,50 @@
   };
 
   // ---------- books ----------
-  const shelfYear = () => Math.max(2027, new Date().getFullYear());
-  function resizeImage(file, cb) {
-    const r = new FileReader();
-    r.onload = () => { const img = new Image(); img.onload = () => { const w = 300, h = Math.round(img.height * (w / img.width)); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); cb(c.toDataURL('image/jpeg', .8)); }; img.src = r.result; };
-    r.readAsDataURL(file);
+  // Years that get a shelf: 2026 and 2027, the current year, plus any year a book was finished in.
+  const shelfYears = st => {
+    const ys = new Set([2026, 2027, new Date().getFullYear()]);
+    st.books.forEach(b => { if (b.finished && /^\d{4}/.test(b.month || '')) ys.add(+b.month.slice(0, 4)); });
+    return [...ys].sort();
+  };
+  let viewYear = null; // shelf year being looked at (resets to this year on reload)
+  // Photo → 300px-wide JPEG data URL. Uses an object URL (lighter than FileReader for big iPhone photos)
+  // and reports failure instead of silently dropping the cover.
+  function resizeImage(file, cb, fail) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.min(300, img.naturalWidth || 300), h = Math.round((img.naturalHeight || 400) * (w / (img.naturalWidth || 300)));
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', .8));
+      } catch (e) { URL.revokeObjectURL(url); fail && fail(); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail && fail(); };
+    img.src = url;
+  }
+  // Cover as an <img> so a broken link falls back to the book icon instead of an empty box.
+  const coverHTML = (b, cls = '') => `<div class="cover ${cls}">${K.icon('book')}${b.cover ? `<img src="${K.esc(b.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>`;
+  // Photo button inside a sheet: holds the save button until the photo is ready.
+  function bindPhoto(el, onCover) {
+    const inp = el.querySelector('#ph'), lab = el.querySelector('#phL'), save = el.querySelector('[data-save]');
+    inp.onchange = ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      const was = save ? save.disabled : false; lab.textContent = '사진을 넣는 중…'; if (save) save.disabled = true;
+      resizeImage(f, d => { onCover(d); lab.textContent = '표지 사진을 넣었어요'; if (save) save.disabled = false; },
+        () => { lab.textContent = '사진으로 표지 추가'; if (save) save.disabled = was; K.toast('이 사진은 넣을 수 없어요. 다른 사진으로 해볼까요?'); });
+    };
+  }
+  const photoBtn = label => `<label class="btn btn-m btn-tertiary btn-block" style="margin-bottom:12px">${K.icon('camera')}<span id="phL">${label}</span><input type="file" accept="image/*" id="ph" class="vh"></label>`;
+  function coverSheet(b) {
+    let cover = '';
+    K.sheet(`<h3 class="t-title2 ellip">표지 바꾸기</h3>${photoBtn('사진 고르기')}
+      <div class="acts">${b.cover ? '<button class="btn btn-m btn-tertiary" data-rm>표지 지우기</button>' : '<button class="btn btn-m btn-tertiary" data-close>취소</button>'}<button class="btn btn-m btn-primary" data-save disabled>저장</button></div>`,
+    (el, close) => {
+      bindPhoto(el, d => { cover = d; });
+      el.querySelector('[data-save]').onclick = () => { if (!cover) return; C.app.save(s => { s.books.find(y => y.id === b.id).cover = cover; }); close(); C.app.refresh(); K.toast('표지를 바꿨어요'); };
+      const rm = el.querySelector('[data-rm]'); if (rm) rm.onclick = () => { C.app.save(s => { s.books.find(y => y.id === b.id).cover = ''; }); close(); C.app.refresh(); };
+    });
   }
   function addBookToStore(b) {
     C.app.save(s => s.books.push(Object.assign({ id: C.store.uid(), page: 0, finished: false, startedAt: todayKey() }, b)));
@@ -232,8 +271,7 @@
     let cover = '';
     C.form.formSheet('직접 추가', [{ k: 'title', label: '제목', type: 'text' }, { k: 'author', label: '저자 (선택)', type: 'text' }, { k: 'pages', label: '전체 쪽수', type: 'num' }], { title },
       v => { if (!v.title) { K.toast('제목을 적어주세요'); return false; } addBookToStore({ title: v.title, author: v.author, pages: v.pages || 0, cover }); },
-      { top: `<label class="btn btn-m btn-tertiary btn-block" style="margin-bottom:12px">${K.icon('camera')}<span id="phL">사진으로 표지 추가</span><input type="file" accept="image/*" id="ph" hidden></label>`,
-        bind: el => { el.querySelector('#ph').onchange = ev => { const f = ev.target.files[0]; if (f) resizeImage(f, d => { cover = d; el.querySelector('#phL').textContent = '표지 사진을 넣었어요'; }); }; } });
+      { top: photoBtn('사진으로 표지 추가'), bind: el => bindPhoto(el, d => { cover = d; }) });
   }
   function addBookSheet() {
     K.sheet(`<h3 class="t-title2">읽을 책 추가</h3>
@@ -247,7 +285,7 @@
         let list = [];
         try { list = await C.books.searchBooks(q, C.app.st.settings.booksKey); } catch (e) { res.innerHTML = '<div class="empty-note">검색이 안 돼요. 인터넷 연결을 확인하거나 직접 추가해 주세요.</div>'; return; }
         if (!list.length) { res.innerHTML = '<div class="empty-note">검색 결과가 없어요. 직접 추가해 주세요.</div>'; return; }
-        res.innerHTML = '<div class="card glass" style="padding:4px 16px;max-height:46vh;overflow:auto">' + list.map((b, i) => `<div class="li" data-b="${i}"><div class="cover sm" style="${b.cover ? `background-image:url('${K.esc(b.cover)}')` : ''}">${b.cover ? '' : K.icon('book')}</div><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(b.title)}</div><div class="t-cap1 c3 ellip">${K.esc(b.author)}${b.pages ? ' · ' + b.pages + '쪽' : ''}</div></div></div>`).join('') + '</div>';
+        res.innerHTML = '<div class="card glass" style="padding:4px 16px;max-height:46vh;overflow:auto">' + list.map((b, i) => `<div class="li" data-b="${i}">${coverHTML(b, 'sm')}<div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(b.title)}</div><div class="t-cap1 c3 ellip">${K.esc(b.author)}${b.pages ? ' · ' + b.pages + '쪽' : ''}</div></div></div>`).join('') + '</div>';
         res.querySelectorAll('[data-b]').forEach(r => r.onclick = () => { close(); addBookToStore(list[+r.dataset.b]); });
       };
       el.querySelector('#go').onclick = run;
@@ -263,8 +301,7 @@
   }
   function finishSheet(b) {
     let rating = b.rating || 0;
-    const ys = shelfYear(), now = new Date();
-    const defYM = now.getFullYear() === ys ? D.ym(now) : ys + '-01';
+    const defYM = D.ym(new Date()); // finished this month → this year's shelf
     C.form.formSheet('다 읽었어요!', [{ k: 'month', label: '책장에 꽂을 달', type: 'month' }, { k: 'line', label: '한 줄 감상', type: 'text', ph: '기억에 남는 한 줄' }], { month: b.month || defYM, line: b.line || '' }, v => {
       C.app.save(s => Object.assign(s.books.find(y => y.id === b.id), { finished: true, month: v.month || defYM, line: v.line, rating, page: b.pages || b.page }));
       C.app.refresh(); K.toast('한 권 더 쌓였어요');
@@ -273,11 +310,13 @@
   }
   function bookMenu(b) {
     K.sheet(`<h3 class="t-title2 ellip">${K.esc(b.title)}</h3><div style="display:flex;flex-direction:column;gap:8px">
-      ${b.finished ? '<button class="btn btn-l btn-tertiary btn-block" data-a="fin">감상 수정</button><button class="btn btn-l btn-tertiary btn-block" data-a="reopen">다시 읽는 중으로</button>' : '<button class="btn btn-l btn-tertiary btn-block" data-a="fin">다 읽었어요</button>'}
+      ${b.finished ? '<button class="btn btn-l btn-tertiary btn-block" data-a="fin">감상·달 수정</button><button class="btn btn-l btn-tertiary btn-block" data-a="reopen">다시 읽는 중으로</button>' : '<button class="btn btn-l btn-tertiary btn-block" data-a="fin">다 읽었어요</button>'}
+      <button class="btn btn-l btn-tertiary btn-block" data-a="cover">${b.cover ? '표지 바꾸기' : '표지 사진 넣기'}</button>
       <button class="btn btn-m btn-danger" data-a="del" style="align-self:center">책장에서 빼기</button></div>`,
     (el, close) => el.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
       close(); const a = x.dataset.a;
       if (a === 'fin') return setTimeout(() => finishSheet(b), 280);
+      if (a === 'cover') return setTimeout(() => coverSheet(b), 280);
       C.app.save(s => { if (a === 'del') s.books = s.books.filter(y => y.id !== b.id); else Object.assign(s.books.find(y => y.id === b.id), { finished: false }); });
       C.app.refresh();
     }));
@@ -286,30 +325,35 @@
 
   C.screens.books = {
     render(st) {
-      const ys = shelfYear(), now = new Date();
+      const now = new Date(), years = shelfYears(st);
+      if (!viewYear || !years.includes(viewYear)) viewYear = now.getFullYear();
+      const ys = viewYear;
       const g = st.goals.find(x => x.link === 'books') || { countTarget: 12 };
       const done = st.books.filter(b => b.finished && (b.month || '').startsWith(String(ys)));
       const reading = st.books.filter(b => !b.finished);
       const curM = now.getFullYear() === ys ? now.getMonth() : -1;
+      const since = b => { if (!b.startedAt) return ''; const d = D.parseDay(b.startedAt); return (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '년 ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일부터 읽는 중'; };
       return `${K.nav('한 달에 한 권', `<button class="icon-btn plain" id="add" aria-label="책 추가">${K.icon('plus')}</button>`, '#/goals')}
-        <div class="card glass"><div class="row"><div style="position:relative">${K.ring((done.length / g.countTarget) * 100, 60)}<span class="t-cap2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700">${done.length}권</span></div>
+        ${years.length > 1 ? `<div class="chips" style="margin-bottom:12px">${years.map(y => `<button class="chip ${y === ys ? 'sel' : ''}" data-y="${y}">${y}</button>`).join('')}</div>` : ''}
+        <div class="card glass"><div class="row"><div style="position:relative">${K.ring(Math.min(100, (done.length / g.countTarget) * 100), 60)}<span class="t-cap2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700">${done.length}권</span></div>
           <div class="grow"><div class="t-cap1 c3">${ys}년 목표 ${g.countTarget}권</div><div class="t-title2">${done.length} / ${g.countTarget}권 읽었어요</div></div></div></div>
         <div class="t-cap1 c3 sub-h">지금 읽는 책</div>
-        ${reading.length ? reading.map(b => `<div class="card glass"><div class="row" style="align-items:flex-start"><div class="cover" style="${b.cover ? `background-image:url('${K.esc(b.cover)}')` : ''}">${b.cover ? '' : K.icon('book')}</div>
-            <div class="grow" style="min-width:0"><div class="t-head">${K.esc(b.title)}</div><div class="t-cap1 c3 ellip">${K.esc(b.author || '')}</div>
+        ${reading.length ? reading.map(b => `<div class="card glass"><div class="row" style="align-items:flex-start">${coverHTML(b)}
+            <div class="grow" style="min-width:0"><div class="t-head">${K.esc(b.title)}</div><div class="t-cap1 c3 ellip">${K.esc(b.author || since(b))}</div>
             <div style="margin:12px 0 6px">${K.prog(b.pages ? (b.page / b.pages) * 100 : 0)}</div><div class="t-cap1 c3">${b.pages ? Math.round((b.page / b.pages) * 100) + '% · ' + (b.page || 0) + ' / ' + b.pages + '쪽' : (b.page || 0) + '쪽까지'}</div></div>
             <button class="icon-btn plain" data-menu="${b.id}" aria-label="더보기">${K.icon('dots')}</button></div>
             <div class="two" style="margin-top:12px"><button class="btn btn-m btn-secondary" data-pg="${b.id}">오늘 읽은 쪽 기록</button><button class="btn btn-m btn-tertiary" data-fin="${b.id}">다 읽었어요</button></div></div>`).join('')
-          : `<div class="card glass"><div class="t-callout c3" style="margin-bottom:12px">읽고 있는 책이 없어요.</div><button class="btn btn-m btn-secondary btn-block" id="add2">${K.icon('search')}읽을 책 찾기</button></div>`}
+          : `<div class="card glass"><div class="empty-note" style="padding-top:4px">읽고 있는 책이 없어요</div><button class="btn btn-m btn-secondary btn-block" id="add2">${K.icon('search')}읽을 책 찾기</button></div>`}
         <div class="t-cap1 c3 sub-h">${ys} 책장</div>
         <div class="card glass"><div class="shelf">${Array.from({ length: 12 }, (_, i) => {
-          const ym = ys + '-' + String(i + 1).padStart(2, '0'); const b = done.find(x => x.month === ym);
-          return `<div class="${b && b.cover ? 'has' : ''} ${i === curM && !b ? 'now' : ''}" ${b ? `data-menu="${b.id}" style="cursor:pointer;${b.cover ? `background-image:url('${K.esc(b.cover)}')` : 'background:var(--accentTint);color:var(--accent)'}"` : ''}>${i + 1}월</div>`;
+          const ym = ys + '-' + String(i + 1).padStart(2, '0'); const inM = done.filter(x => x.month === ym); const b = inM.find(x => x.cover) || inM[0];
+          return `<div class="${b ? (b.cover ? 'has' : 'filled') : ''} ${i === curM && !b ? 'now' : ''}" ${b ? `data-menu="${b.id}"` : ''}>${b && b.cover ? `<img src="${K.esc(b.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.replace('has','filled');this.remove()">` : ''}${inM.length > 1 ? `<span class="cnt">${inM.length}</span>` : ''}<span>${i + 1}월</span></div>`;
         }).join('')}</div></div>
-        ${done.length ? `<div class="t-cap1 c3 sub-h">다 읽은 책</div><div class="card glass" style="padding:4px 16px">${done.slice().sort((a, b) => b.month.localeCompare(a.month)).map(b => `<div class="li tap" data-menu="${b.id}"><div class="cover sm" style="${b.cover ? `background-image:url('${K.esc(b.cover)}')` : ''}">${b.cover ? '' : K.icon('book')}</div><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(b.title)}</div><div class="t-cap1" style="color:var(--accent)">${stars(b.rating)}</div>${b.line ? `<div class="t-cap1 c2 ellip">${K.esc(b.line)}</div>` : ''}</div><div class="end t-cap1 c3">${Number(b.month.slice(5))}월</div></div>`).join('')}</div>` : ''}`;
+        ${done.length ? `<div class="t-cap1 c3 sub-h">다 읽은 책</div><div class="card glass" style="padding:4px 16px">${done.slice().sort((a, b) => b.month.localeCompare(a.month)).map(b => `<div class="li tap" data-menu="${b.id}">${coverHTML(b, 'sm')}<div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(b.title)}</div><div class="t-cap1" style="color:var(--accent)">${stars(b.rating)}</div>${b.line ? `<div class="t-cap1 c2 ellip">${K.esc(b.line)}</div>` : ''}</div><div class="end t-cap1 c3">${Number(b.month.slice(5))}월</div></div>`).join('')}</div>` : ''}`;
     },
     bind(root, st) {
       const find = id => st.books.find(b => b.id === id);
+      root.querySelectorAll('[data-y]').forEach(c => c.onclick = () => { viewYear = +c.dataset.y; C.app.refresh(); });
       root.querySelector('#add').onclick = addBookSheet;
       const a2 = root.querySelector('#add2'); if (a2) a2.onclick = addBookSheet;
       root.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => pageSheet(find(b.dataset.pg)));
