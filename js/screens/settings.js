@@ -15,7 +15,7 @@
         sub: x => { const s = C.money.installmentStatus(x, new Date()); return won(s.monthly) + '/월 · ' + s.remainingCount + '회 남음' + (s.endYM ? ' · ' + K.ymLabel(s.endYM) + ' 끝' : ''); } };
     const draw = () => {
       const list = C.app.st[kind];
-      return `<h3 class="t-title2">${cfg.title}</h3><div class="card glass" style="padding:4px 16px">${list.length ? list.map((x, i) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note t-callout c3">아직 없어요</div>'}</div>
+      return `<h3 class="t-title2">${cfg.title}</h3><div class="card glass" style="padding:4px 16px">${list.length ? list.map((x, i) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
         <div class="acts"><button class="btn btn-m btn-tertiary" data-close>닫기</button><button class="btn btn-m btn-secondary" data-add>${K.icon('plus')}추가</button></div>`;
     };
     const open = () => K.sheet(draw(), (el, close) => {

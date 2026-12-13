@@ -80,7 +80,7 @@
           ${inst.active.length ? `<div class="row" style="margin-bottom:8px"><span class="t-title2">${K.fmtWon(inst.monthlyNow)}<span class="unit">원 / 월</span></span></div>
             ${lightNext ? `<div class="t-callout ca" style="margin-bottom:6px">${K.ymLabel(lightNext.ym)}부터 월 ${K.fmtWon(inst.monthlyNow - lightNext.monthly)}원 가벼워져요</div>` : ''}
             ${inst.active.map(a => `<div class="li"><div class="grow"><div class="t-head">${K.esc(a.inst.name || '할부')}</div><div class="t-cap1 c3">${a.remainingCount}회 남음${a.endYM ? ' · ' + K.ymLabel(a.endYM) + ' 끝' : ''}</div></div><div class="end t-callout">${K.fmtWon(a.monthly)}</div></div>`).join('')}`
-          : '<div class="t-callout c3">진행 중인 할부가 없어요.</div>'}
+          : '<div class="empty-note">진행 중인 할부가 없어요</div>'}
         </div>
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">엄마께 갚기</span>${setupHint(mom.setup ? '수정' : '설정', 'mom')}</div>
@@ -88,18 +88,18 @@
             ${K.prog(mom.pct)}
             <div class="t-callout c2" style="margin-top:10px">${mom.done ? '다 갚았어요. 정말 수고했어요.' : K.ymLabel(mom.endYM) + ' 완납 예정 · ' + mom.remainingCount + '번 남음'}</div>
             ${!mom.done || st.mom.paidMonths.includes(ymNow) ? `<button class="btn btn-m ${st.mom.paidMonths.includes(ymNow) ? 'btn-tertiary' : 'btn-secondary'} btn-block" id="momPay" style="margin-top:12px">${st.mom.paidMonths.includes(ymNow) ? K.icon('check') + '이번 달 드렸어요' : '이번 달 ' + K.fmtWon(st.mom.payment) + '원 드렸어요'}</button>` : ''}`
-          : '<div class="t-callout c3">남은 금액을 입력하면 완납 예정일을 계산해요.</div>'}
+          : '<div class="empty-note">남은 금액을 입력하면 완납 예정일을 계산해요</div>'}
         </div>
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">${K.esc(sv.name || '적금')}</span>${setupHint(sv.monthly ? '수정' : '설정', 'savings')}</div>
           ${sv.monthly || sv.balance ? `<div class="t-title2">${K.fmtWon(sv.balance)}<span class="unit">원 모았어요</span></div>
             <div class="t-cap1 c3" style="margin-top:4px">매달 ${sv.day}일 ${K.fmtWon(sv.monthly)}원${sv.end ? ' · 만기 ' + sv.end.replace(/-/g, '.') : ''}</div>
             <div class="t-callout cg" style="margin-top:10px">2027년 말이면 ${won(svs.projectedYearEnd)}이 돼요</div>`
-          : '<div class="t-callout c3">적금을 설정하면 모인 금액이 보여요.</div>'}
+          : '<div class="empty-note">적금을 설정하면 모인 금액이 보여요</div>'}
         </div>
         <div class="card glass" style="padding:4px 16px 8px">
           <div class="card-h" style="margin:12px 0 0"><span class="t-cap1 c2">최근 기록</span><button class="btn btn-text btn-s" data-go="#/money/spends">전체 보기</button></div>
-          ${recent.length ? recent.map(spendRow).join('') : '<div class="empty-note t-callout c3">아직 기록이 없어요</div>'}
+          ${recent.length ? recent.map(spendRow).join('') : '<div class="empty-note">아직 기록이 없어요</div>'}
         </div>`;
     },
     bind(root, st) {
@@ -119,7 +119,7 @@
       return `${K.nav('지출 기록', `<button class="icon-btn plain" id="sAdd" aria-label="지출 추가">${K.icon('plus')}</button>`, '#/money')}
         ${days.length ? days.map(d => `<div class="row sub-h"><span class="t-cap1 c3">${D.short(D.parseDay(d))}</span><span class="end t-cap1 c3">−${K.fmtWon(by[d].reduce((a, s) => a + s.amount, 0))}원</span></div>
           <div class="card glass" style="padding:4px 16px">${by[d].map(spendRow).join('')}</div>`).join('')
-        : '<div class="card glass empty-note t-callout c3">아직 기록이 없어요</div>'}`;
+        : '<div class="card glass empty-note">아직 기록이 없어요</div>'}`;
     },
     bind(root, st) {
       root.querySelector('#sAdd').onclick = () => spendSheet(null);

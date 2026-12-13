@@ -35,7 +35,7 @@
           <div class="card-h"><span class="t-cap1 c2">이번 달 기분</span></div>
           ${mm.total ? `<div class="stack">${mm.top.map(x => `<i style="flex:${x.days};background:${K.MOODS[x.mood].c}"></i>`).join('')}</div>
             <div class="legend">${mm.top.slice(0, 3).map(x => `<div>${K.blob(x.mood, 22)}<div><div class="t-cap1">${K.MOODS[x.mood].k}</div><div class="t-cap2 c3">${x.days}일</div></div></div>`).join('')}</div>`
-          : '<div class="t-callout c3">이번 달 기록이 쌓이면 기분 흐름이 보여요.</div>'}
+          : '<div class="empty-note">이번 달 기록이 쌓이면 기분 흐름이 보여요</div>'}
         </div>
         ${entries.length ? `<div class="card glass" style="padding:4px 16px">${entries.map(k => { const e = st.diary[k], d = D.parseDay(k); return `<div class="li tap" data-day="${k}">${Number.isInteger(e.mood) ? K.blob(e.mood, 28) : ''}<div class="grow" style="min-width:0"><div class="t-cap1 c3">${d.getMonth() + 1}월 ${d.getDate()}일 ${D.WD[d.getDay()]}요일 · ${K.MOODS[e.mood] ? K.MOODS[e.mood].k : ''}</div><div class="t-callout ellip">${K.esc((e.text || e.thanks || '').split('\n')[0]) || '<span class="c3">기분만 남긴 날</span>'}</div></div></div>`; }).join('')}</div>` : ''}`;
     },

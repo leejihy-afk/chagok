@@ -87,7 +87,7 @@
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">오늘 체크</span><span class="t-cap1 ca">${doneN} / 4</span></div>
           <div class="checks">${main.map(c => `<button class="chk ${c.done ? 'done' : ''}" data-chk="${c.id}"><span class="o">${K.icon(c.done ? 'check' : c.icon)}</span>${c.label}</button>`).join('')}</div>
-          ${extra.length ? `<div class="divider"></div><div class="extra-checks">${extra.map(c => `<div class="li"><button class="tick ${c.done ? 'done' : ''}" data-x="${c.id}" aria-label="체크">${K.icon('check')}</button><div class="grow t-callout ${c.done ? 'c3' : ''}">${K.esc(c.label)}</div></div>`).join('')}</div>` : ''}
+          ${extra.length ? `<div class="divider"></div><div class="extra-checks">${extra.map(c => `<div class="li"><button class="tick ${c.done ? 'done' : ''}" data-x="${c.id}" aria-label="체크">${K.icon('check')}</button><div class="grow t-callout ${c.done ? 'done-text' : ''}">${K.esc(c.label)}</div></div>`).join('')}</div>` : ''}
         </div>
         <div class="card glass">
           <div class="card-h"><span class="t-cap1 c2">다가오는 일정</span><button class="btn btn-text btn-s" id="addEv">${K.icon('plus')}추가</button></div>
@@ -95,7 +95,7 @@
           ${next ? `<div class="row"><div class="ibox">${K.icon(evIcon(next))}</div><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(evTitle(next))}</div><div class="t-cap1 c3 ellip">${K.esc(evWhen(next))}</div></div><span class="badge">${ddayLabel(D.dday(now, next.date))}</span></div>
             ${next.kind === 'job' ? `<button class="btn btn-s btn-tertiary" style="margin-top:12px" data-go="#/goals/job/${next.id}">${K.icon('pen')}준비 메모</button>` : ''}
             ${ups.length > 1 ? `<div class="t-cap1 c3" style="margin-top:12px">그 다음 · ${K.esc(evTitle(ups[1]))} ${ddayLabel(D.dday(now, ups[1].date))}</div>` : ''}`
-          : '<div class="t-callout c3">예정된 일정이 없어요. 면접이나 필라테스 예약을 추가해 보세요.</div>'}
+          : '<div class="empty-note">예정된 일정이 없어요<br>면접이나 필라테스 예약을 추가해 보세요</div>'}
         </div>
         <div class="grid2">
           <div class="card glass tap" data-go="#/body"><div class="t-cap1 c2" style="margin-bottom:8px">몸무게</div>

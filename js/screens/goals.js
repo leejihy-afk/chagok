@@ -67,7 +67,7 @@
           ${focus.length ? `<div class="divider"></div><div class="t-cap1 c3" style="margin-bottom:6px">${q}분기 집중</div><div class="chips">${focus.map(f => `<span class="chip sel" style="cursor:default">${K.esc(f)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="chips" style="margin:4px 0 12px">${[['all', '전체'], ['q', q + '분기'], ['done', '완료']].map(([v, l]) => `<button class="chip ${filter === v ? 'sel' : ''}" data-f="${v}">${l}</button>`).join('')}</div>
-        <div class="card glass" style="padding:4px 16px">${list.length ? list.map(g => goalRow(g, st)).join('') : `<div class="empty-note t-callout c3">${filter === 'done' ? '완료한 목표가 여기에 모여요' : '목표가 없어요'}</div>`}</div>`;
+        <div class="card glass" style="padding:4px 16px">${list.length ? list.map(g => goalRow(g, st)).join('') : `<div class="empty-note">${filter === 'done' ? '완료한 목표가 여기에 모여요' : '목표가 없어요'}</div>`}</div>`;
     },
     bind(root, st) {
       root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; C.app.refresh(); });
@@ -123,7 +123,7 @@
   C.screens.goal = {
     render(st, p) {
       const g = st.goals.find(x => x.id === p.id);
-      if (!g) return K.nav('목표', '', '#/goals') + '<div class="card glass empty-note t-callout c3">목표를 찾을 수 없어요</div>';
+      if (!g) return K.nav('목표', '', '#/goals') + '<div class="card glass empty-note">목표를 찾을 수 없어요</div>';
       const s = summary(g, st);
       let body = '';
       if (g.type === 'check') body = `<button class="btn btn-l ${g.done ? 'btn-tertiary' : 'btn-primary'} btn-block" id="chk">${g.done ? K.icon('check') + '완료했어요' : '완료로 표시하기'}</button>`;
@@ -175,7 +175,7 @@
         <div class="row sub-h"><span class="t-cap1 c3">다가오는 일정</span><button class="btn btn-text btn-s end" id="add">${K.icon('plus')}추가</button></div>
         ${ups.length ? ups.map(e => `<div class="card glass"><div class="row"><span class="badge">${C.events.ddayLabel(D.dday(now, e.date))}</span><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(C.events.evTitle(e))}</div><div class="t-cap1 c3 ellip">${K.esc(C.events.evWhen(e))}</div></div><button class="icon-btn plain" data-ed="${e.id}" aria-label="수정">${K.icon('dots')}</button></div>
             <button class="btn btn-s btn-tertiary" style="margin-top:12px" data-go="#/goals/job/${e.id}">${K.icon('pen')}준비 메모${e.prep && e.prep.items.length ? ' · ' + e.prep.items.filter(i => i.done).length + '/' + e.prep.items.length : ''}</button></div>`).join('')
-          : '<div class="card glass t-callout c3">면접이나 전형 일정이 잡히면 추가해 주세요.</div>'}
+          : '<div class="card glass empty-note">면접이나 전형 일정이 잡히면 추가해 주세요</div>'}
         ${past.length ? `<div class="t-cap1 c3 sub-h">지난 일정</div><div class="card glass" style="padding:4px 16px">${past.map(e => `<div class="li"><div class="grow tap" data-ed="${e.id}" style="min-width:0"><div class="t-head ellip">${K.esc(C.events.evTitle(e))}</div><div class="t-cap1 c3">${D.short(D.parseDay(e.date))}</div></div>
             <div class="chips end" style="flex-wrap:nowrap">${RESULT.map(([v, l]) => `<button class="chip ${e.result === v ? 'sel' : ''}" data-res="${e.id}:${v}" style="height:26px;padding:0 8px">${l}</button>`).join('')}</div></div>`).join('')}</div>` : ''}`;
     },
@@ -193,7 +193,7 @@
   C.screens.prep = {
     render(st, p) {
       const e = st.events.find(x => x.id === p.id);
-      if (!e) return K.nav('준비 메모', '', '#/goals/job') + '<div class="card glass empty-note t-callout c3">일정을 찾을 수 없어요</div>';
+      if (!e) return K.nav('준비 메모', '', '#/goals/job') + '<div class="card glass empty-note">일정을 찾을 수 없어요</div>';
       const prep = e.prep || { items: [], notes: '' };
       return `${K.nav('준비 메모', '', '#/goals/job')}
         <div class="t-title2">${K.esc(C.events.evTitle(e))}</div><div class="t-cap1 c3" style="margin:2px 0 16px">${K.esc(C.events.evWhen(e))} · ${C.events.ddayLabel(D.dday(new Date(), e.date))}</div>
@@ -243,10 +243,10 @@
     (el, close) => {
       const run = async () => {
         const q = el.querySelector('#q').value.trim(); if (!q) return;
-        const res = el.querySelector('#res'); res.innerHTML = '<div class="empty-note t-callout c3">찾는 중…</div>';
+        const res = el.querySelector('#res'); res.innerHTML = '<div class="empty-note loading">찾는 중…</div>';
         let list = [];
-        try { list = await C.books.searchBooks(q, C.app.st.settings.booksKey); } catch (e) { res.innerHTML = '<div class="empty-note t-callout c3">검색이 안 돼요. 인터넷 연결을 확인하거나 직접 추가해 주세요.</div>'; return; }
-        if (!list.length) { res.innerHTML = '<div class="empty-note t-callout c3">검색 결과가 없어요. 직접 추가해 주세요.</div>'; return; }
+        try { list = await C.books.searchBooks(q, C.app.st.settings.booksKey); } catch (e) { res.innerHTML = '<div class="empty-note">검색이 안 돼요. 인터넷 연결을 확인하거나 직접 추가해 주세요.</div>'; return; }
+        if (!list.length) { res.innerHTML = '<div class="empty-note">검색 결과가 없어요. 직접 추가해 주세요.</div>'; return; }
         res.innerHTML = '<div class="card glass" style="padding:4px 16px;max-height:46vh;overflow:auto">' + list.map((b, i) => `<div class="li" data-b="${i}"><div class="cover sm" style="${b.cover ? `background-image:url('${K.esc(b.cover)}')` : ''}">${b.cover ? '' : K.icon('book')}</div><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(b.title)}</div><div class="t-cap1 c3 ellip">${K.esc(b.author)}${b.pages ? ' · ' + b.pages + '쪽' : ''}</div></div></div>`).join('') + '</div>';
         res.querySelectorAll('[data-b]').forEach(r => r.onclick = () => { close(); addBookToStore(list[+r.dataset.b]); });
       };
