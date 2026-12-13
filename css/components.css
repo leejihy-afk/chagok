@@ -173,3 +173,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .sub-h{margin:18px 0 8px 4px}
 .entry-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .entry-row .field{margin:0;flex:1;padding:8px 12px}
+/* iOS Safari centers date/time/month values: align them with the other fields */
+.field input[type=date],.field input[type=time],.field input[type=month]{-webkit-appearance:none;appearance:none;text-align:left;min-height:22px;display:block}
+.field input::-webkit-date-and-time-value{text-align:left}
