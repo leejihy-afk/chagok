@@ -63,9 +63,9 @@
           <div class="grow"><div class="t-cap1 c3">2027 · 올해의 한 문장</div><div class="t-title2" style="margin:4px 0 8px">${K.esc(st.settings.motto)}</div>
           <div class="t-cap1 c2">${pre ? '2027년까지 ' + D.dday(now, '2027-01-01') + '일' : '올해의 ' + Math.round(yp.pct) + '% 지났어요'}</div></div>
           <div style="position:relative">${K.ring(pre ? 0 : yp.pct, 60)}<span class="t-cap2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700">${pre ? 'D-' + D.dday(now, '2027-01-01') : Math.round(yp.pct) + '%'}</span></div></div>
-          ${focus.length ? `<div class="divider"></div><div class="t-cap1 c3" style="margin-bottom:6px">${q}분기 집중</div><div class="chips">${focus.map(f => `<span class="chip sel" style="cursor:default">${K.esc(f)}</span>`).join('')}</div>` : ''}
+          ${focus.length ? `<div class="divider"></div><div class="t-cap1 c3" style="margin-bottom:6px">${q}분기 집중</div><div class="chips">${focus.map(f => `<span class="tag">${K.esc(f)}</span>`).join('')}</div>` : ''}
         </div>
-        <div class="chips" style="margin:4px 0 12px">${[['all', '전체'], ['q', q + '분기'], ['done', '완료']].map(([v, l]) => `<button class="chip ${filter === v ? 'sel' : ''}" data-f="${v}">${l}</button>`).join('')}</div>
+        ${K.seg([['all', '전체'], ['q', q + '분기'], ['done', '완료']], filter, 'f', 'margin:4px 0 12px')}
         <div class="card glass" style="padding:4px 16px">${list.length ? list.map(g => goalRow(g, st)).join('') : `<div class="empty-note">${filter === 'done' ? '완료한 목표가 여기에 모여요' : '목표가 없어요'}</div>`}</div>`;
     },
     bind(root, st) {
@@ -92,7 +92,7 @@
     else if (existing.link === 'savings') f.push({ k: 'target', label: '목표 금액', unit: '원', type: 'num', money: 1 });
     f.push({ k: 'icon', label: '아이콘', type: 'select', options: ICON_OPTS }, { k: 'quarter', label: '집중 분기', type: 'select', options: [['', '없음'], ['1', '1분기'], ['2', '2분기'], ['3', '3분기'], ['4', '4분기']] }, { k: 'due', label: '기한 (선택)', type: 'date' }, { k: 'note', label: '메모 (선택)', type: 'text' });
     const vals = Object.assign({ icon: 'target', per: 'week', countTarget: 3, start: 0, quarter: '' }, existing || {}, existing && existing.stages ? { stagesText: existing.stages.join(', ') } : {}, existing ? { quarter: existing.quarter || '' } : {});
-    const top = existing ? '' : `<div class="chips" style="margin-bottom:6px">${TYPES.map(([v, l]) => `<button class="chip ${v === type ? 'sel' : ''}" data-ty="${v}">${l}</button>`).join('')}</div><div class="hint" style="margin:0 0 12px 2px">${TYPE_HINT[type]}</div>`;
+    const top = existing ? '' : `${K.seg(TYPES, type, 'ty', 'margin-bottom:8px')}<div class="hint" style="margin:0 0 12px 2px">${TYPE_HINT[type]}</div>`;
     C.form.formSheet(existing ? '목표 수정' : '목표 추가', f, vals, v => {
       if (!v.title) { K.toast('목표 이름을 적어주세요'); return false; }
       const rec = { title: v.title, icon: v.icon, quarter: v.quarter ? +v.quarter : null, due: v.due || null, note: v.note || '' };
@@ -333,7 +333,7 @@
       const curM = now.getFullYear() === ys ? now.getMonth() : -1;
       const since = b => { if (!b.startedAt) return ''; const d = D.parseDay(b.startedAt); return (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '년 ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일부터 읽는 중'; };
       return `${K.nav('한 달에 한 권', `<button class="icon-btn plain" id="add" aria-label="책 추가">${K.icon('plus')}</button>`, '#/goals')}
-        ${years.length > 1 ? `<div class="chips" style="margin-bottom:12px">${years.map(y => `<button class="chip ${y === ys ? 'sel' : ''}" data-y="${y}">${y}</button>`).join('')}</div>` : ''}
+        ${years.length > 1 ? `${K.seg(years.map(y => [y, String(y)]), ys, 'y', 'margin-bottom:12px')}` : ''}
         <div class="card glass"><div class="row"><div style="position:relative">${K.ring(Math.min(100, (done.length / g.countTarget) * 100), 60)}<span class="t-cap2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700">${done.length}권</span></div>
           <div class="grow"><div class="t-cap1 c3">${ys}년 목표 ${g.countTarget}권</div><div class="t-title2">${done.length} / ${g.countTarget}권 읽었어요</div></div></div></div>
         <div class="t-cap1 c3 sub-h">지금 읽는 책</div>

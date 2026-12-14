@@ -22,26 +22,30 @@
       if (!viewYM) viewYM = D.ym(now);
       const mm = C.mood.monthMood(st.diary, viewYM);
       const isNow = viewYM === D.ym(now);
-      const entries = Object.keys(st.diary).filter(k => k.startsWith(viewYM + '-')).sort().reverse();
-      return `<div class="hdr"><h1 class="t-title1">마음</h1><div class="acts">
-          <button class="icon-btn glass" id="pm" aria-label="이전 달">${K.icon('back')}</button>
-          <button class="icon-btn glass" id="nm" aria-label="다음 달" ${isNow ? 'disabled style="opacity:.35"' : ''}>${K.icon('right')}</button></div></div>
-        ${isNow && !st.diary[D.dayKey(now)] ? `<button class="btn btn-l btn-primary btn-block" style="margin-bottom:12px" data-go="#/mind/diary/${D.dayKey(now)}">${K.icon('pen')}오늘의 마음 기록하기</button>` : ''}
+      const t = D.dayKey(now), wrote = !!st.diary[t];
+      // Header follows the other tabs: title + one secondary action. Month paging lives in the calendar card.
+      return `<div class="hdr"><h1 class="t-title1">마음</h1><button class="btn btn-s btn-secondary" data-go="#/mind/diary/${t}">${K.icon('pen')}${wrote ? '오늘 일기' : '오늘 기록하기'}</button></div>
         <div class="card glass">
-          <div class="card-h"><span class="t-head">${K.ymLabel(viewYM)}</span><span class="t-cap1 c3">${mm.total}일 기록</span></div>
+          <div class="card-h"><div class="month-nav">
+              <button class="icon-btn plain sm" id="pm" aria-label="이전 달">${K.icon('back')}</button>
+              <span class="t-head">${K.ymLabel(viewYM)}</span>
+              <button class="icon-btn plain sm" id="nm" aria-label="다음 달" ${isNow ? 'disabled' : ''}>${K.icon('right')}</button></div>
+            <span class="t-cap1 c3">${mm.total}일 기록</span></div>
           ${calendar(st, viewYM)}
+          ${isNow ? '' : `<button class="btn btn-text btn-s" id="toNow" style="margin:12px auto 0;display:flex">이번 달로</button>`}
         </div>
         <div class="card glass">
-          <div class="card-h"><span class="t-cap1 c2">이번 달 기분</span></div>
+          <div class="card-h"><span class="t-cap1 c2">${isNow ? '이번 달' : Number(viewYM.slice(5)) + '월'} 기분</span></div>
           ${mm.total ? `<div class="stack">${mm.top.map(x => `<i style="flex:${x.days};background:${K.MOODS[x.mood].c}"></i>`).join('')}</div>
             <div class="legend">${mm.top.slice(0, 3).map(x => `<div>${K.blob(x.mood, 22)}<div><div class="t-cap1">${K.MOODS[x.mood].k}</div><div class="t-cap2 c3">${x.days}일</div></div></div>`).join('')}</div>`
-          : '<div class="empty-note">이번 달 기록이 쌓이면 기분 흐름이 보여요</div>'}
+          : `<div class="empty-note">${isNow ? '이번 달' : '이 달'} 기록이 쌓이면 기분 흐름이 보여요</div>`}
         </div>
-        ${entries.length ? `<div class="card glass" style="padding:4px 16px">${entries.map(k => { const e = st.diary[k], d = D.parseDay(k); return `<div class="li tap" data-day="${k}">${Number.isInteger(e.mood) ? K.blob(e.mood, 28) : ''}<div class="grow" style="min-width:0"><div class="t-cap1 c3">${d.getMonth() + 1}월 ${d.getDate()}일 ${D.WD[d.getDay()]}요일 · ${K.MOODS[e.mood] ? K.MOODS[e.mood].k : ''}</div><div class="t-callout ellip">${K.esc((e.text || e.thanks || '').split('\n')[0]) || '<span class="c3">기분만 남긴 날</span>'}</div></div></div>`; }).join('')}</div>` : ''}`;
+        <p class="hint" style="text-align:center;margin-top:4px">날짜를 누르면 그날의 일기를 볼 수 있어요</p>`;
     },
     bind(root) {
       root.querySelector('#pm').onclick = () => { viewYM = D.addMonthsYM(viewYM, -1); C.app.refresh(); };
       root.querySelector('#nm').onclick = () => { if (viewYM < D.ym(new Date())) { viewYM = D.addMonthsYM(viewYM, 1); C.app.refresh(); } };
+      const tn = root.querySelector('#toNow'); if (tn) tn.onclick = () => { viewYM = D.ym(new Date()); C.app.refresh(); };
       root.querySelectorAll('[data-day]').forEach(b => b.onclick = () => C.app.go('#/mind/diary/' + b.dataset.day));
     },
   };

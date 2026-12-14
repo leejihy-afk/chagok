@@ -1,11 +1,11 @@
 // Offline cache. Network-first so updates show up on next open; cache is the fallback.
-const CACHE = 'chagok-v5';
+const CACHE = 'chagok-v6';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/components.css',
   './js/dates.js', './js/store.js',
   './js/logic/weight.js', './js/logic/meal.js', './js/logic/mood.js', './js/logic/cheer.js',
-  './js/logic/money.js', './js/logic/goals.js', './js/logic/books.js', './js/logic/ics.js',
+  './js/logic/money.js', './js/logic/goals.js', './js/logic/books.js', './js/logic/ics.js', './js/logic/todos.js', './js/logic/sleep.js',
   './js/ui/kit.js', './js/screens/setup.js', './js/screens/settings.js', './js/screens/home.js',
   './js/screens/mind.js', './js/screens/body.js', './js/screens/money.js', './js/screens/goals.js',
   './js/app.js', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',

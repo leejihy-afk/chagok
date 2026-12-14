@@ -143,7 +143,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .meal input.txt{width:100%;border:0;background:none;outline:none;font-size:15px;line-height:22px;padding:4px 0}
 .meal input.time{border:0;background:none;color:var(--text3);font-size:12px;width:104px;text-align:right;flex:none}
 .meal .chips{margin-top:6px}
-.meal .chip{height:26px}
 
 /* books */
 .shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
@@ -184,11 +183,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
    Lines: --line (dividers/list separators, quiet) · --lineStrong (unchecked marks, outlines)
    Tabs:  inactive --tabOff · active --accent
    Buttons (default → pressed → disabled):
-     Primary   accent/white        → accentPress        → fill2/text3
-     Secondary accentTint/accent   → accentTintPress    → fill2/text3
-     Tertiary  fill/text + line    → fillPress          → fill2/text3
-     Text      none/accent         → accentTint bg      → text3
-     Danger    none/warn           → warn tint bg       → text3            */
+     Primary   accent/white        → accentPress        → disBg/disText
+     Secondary accentTint/accent   → accentTintPress    → disBg/disText
+     Tertiary  fill/text + line    → fillPress          → disBg/disText
+     Text      none/accent         → accentTint bg      → disText
+     Danger    none/warn           → warn tint bg       → disText         */
 .btn-primary:active{background:var(--accentPress)}
 .btn-secondary:active{background:var(--accentTintPress)}
 .btn-tertiary:active{background:var(--fillPress)}
@@ -233,3 +232,89 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .sw:checked{background:var(--accent);box-shadow:none}
 .sw:checked::after{transform:translateX(18px)}
+
+/* ===== v1.4: tabs · chips · disabled =====
+   Segmented tabs (.seg)  switch what a view shows, one at a time (1주/1개월/전체, 전체/분기/완료, 연도, 목표 형태).
+                          track fill2 · selected = raised white pill, text --text, 600
+   Chips (.chip)          pick or tag values (식단 태그, 지출 항목, 할 일 언제/반복, 결과).
+                          default: outline --chipLine, text --text2, 500 · selected: accentTint + 1px accent, accent 600
+   Tags (.tag)            read-only labels, never tappable (식단 요약, 분기 집중).
+   Disabled (all buttons) solid --disBg + --disText, no shadow · text/danger/icon buttons: --disText only.
+   Header (GNB)           tab pages: title + at most one secondary action. Paging/filters live inside the content. */
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--fill2)}
+.seg button{flex:1;height:32px;border:0;background:none;border-radius:9px;font-size:13px;line-height:18px;font-weight:500;color:var(--text2);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.seg button.on{background:var(--segOn);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.04)}
+.seg button:not(.on):active{background:var(--fillPress)}
+.chip{height:32px;padding:0 12px;font-size:13px;font-weight:500;background:none;color:var(--text2);box-shadow:inset 0 0 0 1px var(--chipLine)}
+.chip.sel{background:var(--accentTint);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
+.chip[disabled]{color:var(--disText);box-shadow:inset 0 0 0 1px var(--chipLine);pointer-events:none}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;background:var(--accentTint);color:var(--accent);white-space:nowrap}
+.btn[disabled],.btn.disabled{background:var(--disBg);color:var(--disText);box-shadow:none;pointer-events:none}
+.btn-text[disabled],.btn-danger[disabled]{background:none;color:var(--disText)}
+.icon-btn[disabled]{color:var(--disText);pointer-events:none;opacity:1}
+.icon-btn.sm{width:32px;height:32px}
+.icon-btn.sm svg.i{width:18px;height:18px}
+.month-nav{display:flex;align-items:center;gap:2px;margin-left:-8px}
+.month-nav .t-head{min-width:96px;text-align:center}
+.sec{font-size:12px;line-height:16px;font-weight:500;color:var(--text2);margin:6px 4px 8px}
+
+/* to-dos */
+.todo .li{padding:10px 0}
+.ck{width:24px;height:24px;border-radius:50%;flex:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:none;color:transparent;box-shadow:inset 0 0 0 1.5px var(--lineStrong);padding:0}
+.ck svg.i{width:16px;height:16px;stroke-width:2.4}
+.ck.on{background:var(--accent);color:#fff;box-shadow:none}
+.ck:active{transform:scale(.92)}
+.td-done{color:var(--text3)!important;text-decoration:line-through;text-decoration-color:var(--lineStrong)}
+.todo .t-callout{color:var(--text)}
+.td-meta{display:flex;align-items:center;gap:3px;margin-top:1px}
+.td-meta svg.i{width:12px;height:12px}
+.carry{background:var(--accentTint);border-radius:16px;padding:12px 14px;margin:0 0 8px}
+.carry .acts2{display:flex;gap:8px;margin-top:10px}
+.carry .acts2 .btn{flex:1}
+.carry .btn-tertiary{background:var(--segOn)}
+.add-row{display:flex;align-items:center;gap:10px;width:100%;height:48px;border:0;background:none;color:var(--text3);font-size:14px;font-weight:500;cursor:pointer;padding:0}
+.todo .li + .add-row,.todo .carry + .add-row{border-top:1px solid var(--line)}
+.add-row .plus{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.add-row:active{color:var(--text2)}
+.wdpick{display:flex;gap:6px;margin:10px 0 12px}
+.wdpick button{flex:1;height:36px;border:0;border-radius:10px;font-size:14px;font-weight:600;color:var(--text2);background:none;box-shadow:inset 0 0 0 1px var(--chipLine);cursor:pointer;padding:0}
+.wdpick button.on{background:var(--accent);color:#fff;box-shadow:none}
+.menu{border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 .5px var(--line);overflow:hidden;margin-bottom:10px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 16px;border:0;background:none;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;text-align:left}
+.menu button + button{border-top:1px solid var(--line)}
+.menu button:active{background:var(--fillPress)}
+.menu .sub{margin-left:auto;font-size:12px;color:var(--text3);font-weight:500}
+.menu .danger{color:var(--warn)}
+
+/* sleep */
+.ibox.moon{background:var(--moonTint);color:var(--moon)}
+.sl-res{border-radius:16px;background:var(--fill);box-shadow:inset 0 0 0 .5px var(--line);padding:14px;margin-bottom:6px;min-height:20px}
+.sl-res:empty{display:none}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:600;background:var(--fill2);color:var(--text3)}
+.pill.ok{background:var(--accentTint);color:var(--accent)}
+.pill svg.i{width:14px;height:14px;stroke-width:2.2}
+.feel{display:flex;gap:8px;margin-bottom:8px}
+.feel button{flex:1;height:72px;border:0;border-radius:16px;background:none;box-shadow:inset 0 0 0 1px var(--chipLine);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer}
+.feel button.on{background:var(--accentTint);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
+.sbars{position:relative;display:flex;justify-content:space-between;margin-top:14px}
+.sbars .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--accent);opacity:.5;pointer-events:none}
+.sbars .gl span{position:absolute;right:0;top:-15px;font-size:10px;line-height:12px;color:var(--accent);font-weight:600}
+.sb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;position:relative;z-index:1}
+.sb[disabled]{cursor:default}
+.sb .v{height:14px}
+.sb .a{height:88px;display:flex;align-items:flex-end}
+.sb i{display:block;width:16px;border-radius:8px;background:var(--fill2)}
+.sb i.ok{background:var(--accent)}
+.sb i:not(.ok):not(.none){background:rgba(255,106,43,.35)}
+.sb .l{height:14px;color:var(--text3)}
+.sb.now .l{color:var(--accent);font-weight:700}
+.fd{display:inline-block;width:6px;height:6px;border-radius:3px;background:transparent}
+.fd.good{background:var(--accent)}.fd.ok{background:var(--text3)}.fd.bad{background:var(--moon)}
+.sl-legend{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:11px;color:var(--text3)}
+.sl-legend>span{display:inline-flex;align-items:center;gap:4px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.stat3 b{display:block;font-size:16px;line-height:22px;font-weight:600;color:var(--text)}
+.stat3 span{font-size:11px;line-height:14px;color:var(--text3)}
+.chips + .sec,.field + .sec,.chips + .field,.two + .sl-res{margin-top:16px}
+.chips + .field{margin-top:10px}

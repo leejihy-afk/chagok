@@ -9,8 +9,9 @@
     return {
       version: VERSION,
       profile: { heightCm: null, birthYear: null, activity: 'mid', startWeight: null, startDate: null, salary: null },
-      settings: { weeklyBudget: 120000, coffeePrice: 3300, salaryDay: 10, motto: '원래의 나로 돌아가는 해' },
+      settings: { weeklyBudget: 120000, coffeePrice: 3300, salaryDay: 10, motto: '원래의 나로 돌아가는 해', sleepHours: 7, sleepBed: '23:00' },
       diary: {}, weights: {}, meals: {}, reading: {},
+      todos: [], todoLog: {}, sleep: {},
       events: [], spends: [], fixed: [], fixedPaid: {}, installments: [],
       mom: { total: 0, balance: 0, payment: 600000, principal: 500000, day: 10, paidMonths: [] },
       savings: { name: '', start: null, end: null, monthly: 0, day: 11, balance: 0, lastPaidYM: null },

@@ -6,6 +6,7 @@
   --fill:rgba(255,255,255,.6);--fill2:rgba(22,22,22,.05);--fillPress:rgba(22,22,22,.08);
   --accent:#FF6A2B;--accentPress:#E85A1E;--accentTint:rgba(255,106,43,.12);--accentTintPress:rgba(255,106,43,.2);--onAccent:#fff;--good:#20A77A;--goodTint:rgba(32,167,122,.12);--warn:#E5484D;
   --sheet:rgba(250,249,248,.92);
+  --segOn:#fff;--chipLine:rgba(22,22,22,.12);--disBg:#E3E2E0;--disText:#A6A6AC;--moon:#6B5BD6;--moonTint:rgba(107,91,214,.12);
   --b1:#FF7A3D;--b1o:.40;--b2:#FFC7A6;--b2o:.50;--b3:#B9C4FF;--b3o:.40;
   --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
@@ -18,6 +19,7 @@
     --fill:rgba(255,255,255,.08);--fill2:rgba(255,255,255,.06);--fillPress:rgba(255,255,255,.12);
     --accent:#FF7A3D;--accentPress:#E8662A;--accentTint:rgba(255,122,61,.18);--accentTintPress:rgba(255,122,61,.28);--good:#3CC497;--goodTint:rgba(60,196,151,.16);--warn:#FF6B70;
     --sheet:rgba(28,28,30,.94);
+    --segOn:rgba(255,255,255,.16);--chipLine:rgba(255,255,255,.16);--disBg:#2A2A2D;--disText:#6A6A71;--moon:#A99CFF;--moonTint:rgba(169,156,255,.16);
     --b1:#FF7A3D;--b1o:.28;--b2:#7A3A20;--b2o:.40;--b3:#3A4590;--b3o:.45;
     color-scheme:dark;
   }

@@ -37,6 +37,13 @@
     camera: '<rect x="3.5" y="7" width="17" height="12" rx="3"/><circle cx="12" cy="13" r="3.2"/><path d="M9 7l1.5-2.5h3L15 7"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    moon: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>',
+    repeat: '<path d="M17 3l3 3-3 3M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20M7 21l-3-3 3-3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    stop: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    meh: '<circle cx="12" cy="12" r="8.5"/><path d="M9 15h6M9.2 10h.01M14.8 10h.01"/>',
+    wave: '<path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/>',
   };
   const icon = (name, attrs = '') => '<svg class="i" viewBox="0 0 24 24" ' + attrs + '>' + (ICONS[name] || ICONS.dots) + '</svg>';
 
@@ -72,6 +79,8 @@
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
   }
   const prog = pct => `<div class="prog"><i style="width:${Math.max(0, Math.min(100, pct || 0)).toFixed(1)}%"></i></div>`;
+  // Segmented tabs for switching a view (one choice). Chips are for picking/tagging values.
+  const seg = (opts, cur, attr, style = '') => `<div class="seg" role="tablist" style="${style}">${opts.map(([v, l]) => `<button role="tab" class="${v === cur ? 'on' : ''}" aria-selected="${v === cur}" data-${attr}="${v}">${l}</button>`).join('')}</div>`;
   const steps = (n, on) => '<div class="steps">' + Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('') + '</div>';
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -104,5 +113,5 @@
   }
   const num = v => { const n = Number(String(v).replace(/[^\d.-]/g, '')); return isFinite(n) ? n : 0; };
 
-  C.kit = { ICONS, icon, MOODS, blob, spark, ring, prog, steps, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
+  C.kit = { ICONS, icon, MOODS, blob, spark, ring, prog, steps, seg, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
 })(window.C = window.C || {});
