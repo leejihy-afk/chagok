@@ -22,7 +22,7 @@
       // shown sorted (fixed costs by day); data-i keeps the stored index for editing
       const list = C.app.st[kind].map((x, i) => [x, i]);
       if (cfg.order) list.sort((a, b) => cfg.order(a[0]) - cfg.order(b[0]) || a[1] - b[1]);
-      return `<h3 class="t-title2">${cfg.title}</h3><div class="card glass" style="padding:4px 16px">${list.length ? list.map(([x, i]) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
+      return `<h3 class="t-title2">${cfg.title}</h3><div class="card" style="padding:4px 16px">${list.length ? list.map(([x, i]) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
         <div class="acts"><button class="btn btn-m btn-tertiary" data-close>닫기</button><button class="btn btn-m btn-secondary" data-add>${K.icon('plus')}추가</button></div>`;
     };
     const open = () => K.sheet(draw(), (el, close) => {
@@ -104,14 +104,14 @@
       const fixedSum = st.fixed.reduce((a, f) => a + (+f.amount || 0), 0);
       return `${K.nav('설정', '', '#/home')}
         <div class="t-cap1 c3 sub-h">나</div>
-        <div class="card glass" style="padding:4px 16px">
+        <div class="card" style="padding:4px 16px">
           ${row('profile', 'body', '나의 정보', [p.heightCm && p.heightCm + 'cm', p.birthYear && p.birthYear + '년생', '활동량 ' + ACT[p.activity || 'mid']].filter(Boolean).join(' · '))}
           ${row('stages', 'scale', '몸무게 단계 목표', st.weightStages.map(s => s.target + 'kg').join(' → '))}
           ${row('motto', 'spark', '올해의 한 문장', st.settings.motto)}
           ${row('books', 'book', '책 표지 검색', st.settings.booksKey ? '내 키 사용 중' : '무료 공용 검색')}
         </div>
         <div class="t-cap1 c3 sub-h">돈</div>
-        <div class="card glass" style="padding:4px 16px">
+        <div class="card" style="padding:4px 16px">
           ${row('money', 'money', '월급 · 주간 예산', (p.salary ? won(p.salary) + ' · ' : '') + '주 ' + won(st.settings.weeklyBudget))}
           ${row('fixed', 'home2', '고정 지출', st.fixed.length ? st.fixed.length + '개 · 월 ' + won(fixedSum) : '추가해 주세요')}
           ${row('installments', 'cal', '할부', st.installments.length ? st.installments.length + '개' : '추가해 주세요')}
@@ -119,14 +119,14 @@
           ${row('savings', 'coin', '적금', sv.monthly ? (sv.name || '적금') + ' · ' + won(sv.balance) : '설정해 주세요')}
         </div>
         <div class="t-cap1 c3 sub-h">알림</div>
-        <div class="card glass">
+        <div class="card">
           <div class="row" style="align-items:flex-start"><div class="ibox">${K.icon('bell')}</div><div class="grow"><div class="t-head">아이폰 캘린더에 알림 추가</div>
           <div class="t-cap1 c3" style="margin-top:2px">매일 밤 11시 마음일기 · 일요일 저녁 8시 필라테스 예약 · 일요일 밤 9시 돈 정리</div></div></div>
           <button class="btn btn-m btn-secondary btn-block" id="ics" style="margin-top:12px">${K.icon('download')}알림 파일 받기</button>
           <div class="hint" style="margin:8px 0 0">파일을 열고 '모두 추가'를 누르면 캘린더에 반복 일정으로 들어가요.</div>
         </div>
         <div class="t-cap1 c3 sub-h">백업</div>
-        <div class="card glass">
+        <div class="card">
           <div class="t-callout c2">기록은 이 폰에만 저장돼요. 홈 화면에서 앱을 지우면 기록도 함께 지워지니, 가끔 백업해 주세요.</div>
           <div class="t-cap1 c3" style="margin:6px 0 12px">마지막 백업 · ${st.settings.lastBackup || '아직 없어요'}</div>
           <div class="two"><button class="btn btn-m btn-secondary" id="exp">${K.icon('download')}내보내기</button><label class="btn btn-m btn-tertiary">${K.icon('upload')}불러오기<input type="file" id="imp" accept="application/json,.json" hidden></label></div>

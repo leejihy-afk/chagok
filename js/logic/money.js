@@ -132,5 +132,46 @@
     return st;
   }
 
-  C.money = { CATS, BUDGET_CATS, weekSpend, weeklyHistory, installmentStatus, installmentsSummary, momStatus, payMom, unpayMom, savingsStatus, paySavings, monthlyMargin, monthsBetween, payDays, markFixed, unmarkFixed, togglePay };
+  // ---------- how this week's spending went ----------
+  const inWeek = (spends, now) => { const ws = D.weekStart(now), a = D.dayKey(ws), b = D.dayKey(D.addDays(ws, 6)); return (spends || []).filter(s => s.date >= a && s.date <= b); };
+  function spendFeel(spends, now) { const l = inWeek(spends, now); return { good: l.filter(s => s.good === true).length, bad: l.filter(s => s.good === false).length }; }
+  function weekCats(spends, now) {
+    const by = {};
+    inWeek(spends, now).filter(s => BUDGET_CATS.includes(s.category)).forEach(s => { by[s.category] = (by[s.category] || 0) + (+s.amount || 0); });
+    return Object.keys(by).map(cat => ({ cat, amount: by[cat] })).sort((a, b) => b.amount - a.amount);
+  }
+  // Remaining budget split over today … Sunday, rounded down to 100원.
+  function perDay(remaining, now) { const left = 7 - ((now.getDay() + 6) % 7); return Math.max(0, Math.floor(remaining / left / 100) * 100); }
+  function momCount(mom) { const p = mom.principal || 1, paid = Math.round((mom.total - mom.balance) / p); return { paid, total: paid + Math.ceil(mom.balance / p) }; }
+
+  // Circles whose area follows the values, touching each other inside w×h. Returns [{x,y,r}] in input order (biggest first).
+  function packBubbles(values, w, h, minR = 25) {
+    if (!values.length) return [];
+    const base = values.map(v => Math.sqrt(Math.max(v, 1) / Math.max(...values)));
+    for (let R = h / 2; R > minR; R -= 1) {
+      const rs = base.map(b => Math.max(minR, b * R)), out = [];
+      const fits = c => c.x - c.r >= -.01 && c.x + c.r <= w + .01 && c.y - c.r >= -.01 && c.y + c.r <= h + .01 && out.every(o => Math.hypot(o.x - c.x, o.y - c.y) >= o.r + c.r - .01);
+      const okAll = rs.every((r, i) => {
+        if (!i) { out.push({ x: r, y: h / 2, r }); return true; }
+        const cand = [];
+        out.forEach((a, ai) => {
+          // resting on the top or bottom edge while touching a
+          [r, h - r].forEach(y => { const d = (a.r + r) ** 2 - (y - a.y) ** 2; if (d >= 0) cand.push({ x: a.x + Math.sqrt(d), y, r }); });
+          cand.push({ x: a.x + a.r + r, y: a.y, r });
+          out.slice(ai + 1).forEach(b => {
+            const A = a.r + r, B = b.r + r, L = Math.hypot(b.x - a.x, b.y - a.y); if (L > A + B || !L) return;
+            const t = (A * A - B * B + L * L) / (2 * L), q = Math.sqrt(Math.max(0, A * A - t * t)), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+            [1, -1].forEach(s => cand.push({ x: a.x + ux * t - s * uy * q, y: a.y + uy * t + s * ux * q, r }));
+          });
+        });
+        const best = cand.filter(fits).sort((a, b) => a.x + a.r - b.x - b.r)[0];
+        if (!best) return false;
+        out.push(best); return true;
+      });
+      if (okAll) return out;
+    }
+    return values.map((_, i) => ({ x: minR + i * minR * 2, y: h / 2, r: minR }));
+  }
+
+  C.money = { spendFeel, weekCats, perDay, momCount, packBubbles, CATS, BUDGET_CATS, weekSpend, weeklyHistory, installmentStatus, installmentsSummary, momStatus, payMom, unpayMom, savingsStatus, paySavings, monthlyMargin, monthsBetween, payDays, markFixed, unmarkFixed, togglePay };
 })(window.C = window.C || {});

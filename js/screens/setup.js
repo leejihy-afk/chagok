@@ -51,7 +51,7 @@
       g({ title: '이직 성공', icon: 'brief', type: 'stage', link: 'job', stages: C.goals.JOB_STAGES, due: '2027-04-30', quarter: 1, route: '#/goals/job' }),
       g({ title: '몸무게 단계 목표', icon: 'scale', type: 'number', link: 'weight', quarter: 1 }),
       g({ title: '필라테스 주 3회', icon: 'yoga', type: 'count', link: 'pilates', per: 'week', countTarget: 3 }),
-      g({ title: '한 달에 한 권', icon: 'book', type: 'count', link: 'books', per: 'year', countTarget: 12, route: '#/goals/books' }),
+      g({ title: '한 달에 한 권', icon: 'book', type: 'count', link: 'books', per: 'year', countTarget: 12, route: '#/routine/books' }),
       g({ title: '엄마께 갚기', icon: 'gift', type: 'number', link: 'mom' }),
       g({ title: '적금 모으기', icon: 'coin', type: 'number', link: 'savings', target: 8100000 }),
       g({ title: '영어 공부', icon: 'lang', type: 'check', done: false, note: '강의 정하는 중' }),
@@ -142,7 +142,7 @@
       if (!draft) draft = initDraft(st);
       const s = STEPS[step];
       return `<div class="setup-dots">${STEPS.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>
-        <div class="nav" style="margin-top:-8px">${step ? `<button class="icon-btn glass" id="prev" aria-label="이전">${K.icon('back')}</button>` : '<span style="width:40px"></span>'}<div></div><div class="side">${step === 2 ? '<button class="btn btn-text btn-s" id="skip">건너뛰기</button>' : ''}</div></div>
+        <div class="nav" style="margin-top:-8px">${step ? `<button class="icon-btn" id="prev" aria-label="이전">${K.icon('back')}</button>` : '<span style="width:40px"></span>'}<div></div><div class="side">${step === 2 ? '<button class="btn btn-text btn-s" id="skip">건너뛰기</button>' : ''}</div></div>
         <h1 class="t-title1" style="white-space:pre-line;margin:4px 0 6px">${K.esc(s.title)}</h1>
         <p class="t-callout c2" style="margin-bottom:20px">${K.esc(s.sub)}</p>
         <div id="fs">${C.form.fieldsHTML(s.fields, draft)}</div>

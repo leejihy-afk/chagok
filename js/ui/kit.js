@@ -43,6 +43,8 @@
     stop: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
     meh: '<circle cx="12" cy="12" r="8.5"/><path d="M9 15h6M9.2 10h.01M14.8 10h.01"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    del: '<path d="M9 6h11v12H9l-5-6zM12 9.5l5 5M17 9.5l-5 5"/>',
     wave: '<path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/>',
   };
   const icon = (name, attrs = '') => '<svg class="i" viewBox="0 0 24 24" ' + attrs + '>' + (ICONS[name] || ICONS.dots) + '</svg>';
@@ -50,35 +52,25 @@
   const E = 'stroke="#2a2a2a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   const Dt = 'fill="#2a2a2a"';
   const MOODS = [
-    { k: '기쁨', c: '#FFD84D', r: '58% 42% 50% 50% / 55% 55% 45% 45%', f: `<path d="M21 27l4 2.5-4 2.5M39 27l-4 2.5 4 2.5" ${E}/><path d="M26 37q4 4 8 0" ${E}/>` },
-    { k: '행복', c: '#FFAFC0', r: '50% 50% 46% 54% / 60% 52% 48% 40%', f: `<path d="M21 30q3-4 6 0M33 30q3-4 6 0" ${E}/><path d="M26 36q4 4.5 8 0" ${E}/>` },
-    { k: '뿌듯', c: '#FFB07A', r: '45% 55% 52% 48% / 50% 45% 55% 50%', f: `<path d="M20 29q3.5 3 7 0M33 29q3.5 3 7 0" ${E}/><path d="M25 36q5 5 10 0z" fill="#2a2a2a"/>` },
-    { k: '평온', c: '#9DD6B2', r: '50% 50% 40% 40% / 60% 60% 40% 40%', f: `<path d="M21 30q3 3 6 0M33 30q3 3 6 0" ${E}/><path d="M27 37q3 2 6 0" ${E}/>` },
-    { k: '피곤', c: '#D3D6DB', r: '60% 60% 45% 45% / 70% 70% 30% 30%', f: `<path d="M20 31h7M33 31h7" ${E}/><path d="M27 38h6" ${E}/>` },
-    { k: '불안', c: '#BEAEF0', r: '52% 48% 55% 45% / 48% 55% 45% 52%', f: `<circle cx="23" cy="29" r="2" ${Dt}/><circle cx="37" cy="29" r="2" ${Dt}/><path d="M26 38q1.5-2 3 0t3 0 3 0" ${E}/>` },
-    { k: '슬픔', c: '#86ABEF', r: '50% 50% 50% 50% / 62% 62% 38% 38%', f: `<circle cx="23" cy="30" r="2" ${Dt}/><circle cx="37" cy="30" r="2" ${Dt}/><path d="M27 39q3-3 6 0" ${E}/>` },
-    { k: '우울', c: '#AEB3BD', r: '55% 45% 48% 52% / 52% 48% 52% 48%', f: `<path d="M20 30q3.5-2 7 0M33 30q3.5-2 7 0" ${E}/><path d="M27 39q3-2 6 0" ${E}/>` },
-    { k: '화남', c: '#F28383', r: '46% 54% 50% 50% / 56% 50% 50% 44%', f: `<path d="M19 25l7 3M41 25l-7 3" ${E}/><circle cx="24" cy="31" r="2" ${Dt}/><circle cx="36" cy="31" r="2" ${Dt}/><path d="M26 39q4-3.5 8 0" ${E}/>` },
+    { k: '기쁨', c: '#F1C84B', r: '58% 42% 50% 50% / 55% 55% 45% 45%', f: `<path d="M21 27l4 2.5-4 2.5M39 27l-4 2.5 4 2.5" ${E}/><path d="M26 37q4 4 8 0" ${E}/>` },
+    { k: '행복', c: '#F2A9B4', r: '50% 50% 46% 54% / 60% 52% 48% 40%', f: `<path d="M21 30q3-4 6 0M33 30q3-4 6 0" ${E}/><path d="M26 36q4 4.5 8 0" ${E}/>` },
+    { k: '뿌듯', c: '#F5925F', r: '45% 55% 52% 48% / 50% 45% 55% 50%', f: `<path d="M20 29q3.5 3 7 0M33 29q3.5 3 7 0" ${E}/><path d="M25 36q5 5 10 0z" fill="#2a2a2a"/>` },
+    { k: '평온', c: '#9CC3A5', r: '50% 50% 40% 40% / 60% 60% 40% 40%', f: `<path d="M21 30q3 3 6 0M33 30q3 3 6 0" ${E}/><path d="M27 37q3 2 6 0" ${E}/>` },
+    { k: '피곤', c: '#BDB8AC', r: '60% 60% 45% 45% / 70% 70% 30% 30%', f: `<path d="M20 31h7M33 31h7" ${E}/><path d="M27 38h6" ${E}/>` },
+    { k: '불안', c: '#B3A5DE', r: '52% 48% 55% 45% / 48% 55% 45% 52%', f: `<circle cx="23" cy="29" r="2" ${Dt}/><circle cx="37" cy="29" r="2" ${Dt}/><path d="M26 38q1.5-2 3 0t3 0 3 0" ${E}/>` },
+    { k: '슬픔', c: '#7D9BD8', r: '50% 50% 50% 50% / 62% 62% 38% 38%', f: `<circle cx="23" cy="30" r="2" ${Dt}/><circle cx="37" cy="30" r="2" ${Dt}/><path d="M27 39q3-3 6 0" ${E}/>` },
+    { k: '우울', c: '#9A9EA6', r: '55% 45% 48% 52% / 52% 48% 52% 48%', f: `<path d="M20 30q3.5-2 7 0M33 30q3.5-2 7 0" ${E}/><path d="M27 39q3-2 6 0" ${E}/>` },
+    { k: '화남', c: '#E0685C', r: '46% 54% 50% 50% / 56% 50% 50% 44%', f: `<path d="M19 25l7 3M41 25l-7 3" ${E}/><circle cx="24" cy="31" r="2" ${Dt}/><circle cx="36" cy="31" r="2" ${Dt}/><path d="M26 39q4-3.5 8 0" ${E}/>` },
   ];
   const blob = (i, s) => { const m = MOODS[i]; return `<span class="blob" style="width:${s}px;height:${Math.round(s * .88)}px;background:${m.c};border-radius:${m.r}"><svg viewBox="0 0 60 53">${m.f}</svg></span>`; };
 
-  function spark(values, h = 56, w = 300) {
-    if (!values || values.length < 2) return `<div class="t-cap1 c3" style="height:${h}px;display:flex;align-items:center;justify-content:center">기록이 2개 이상 쌓이면 그래프가 보여요</div>`;
-    const min = Math.min(...values) - .3, max = Math.max(...values) + .3;
-    const pts = values.map((v, i) => [(i / (values.length - 1)) * w, 4 + (1 - (v - min) / (max - min)) * (h - 10)]);
-    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-    const last = pts[pts.length - 1];
-    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;display:block;overflow:visible" preserveAspectRatio="none">
-      <path d="${d} L${w} ${h} L0 ${h}Z" fill="var(--accent)" opacity=".10"/>
-      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="var(--accent)" vector-effect="non-scaling-stroke"/></svg>`;
+  // Step line: one flat step per value, last one in orange. labels are shown under each step.
+  function stepLine(values, labels) {
+    if (!values.length) return '';
+    const min = Math.min(...values), span = Math.max(...values) - min;
+    return `<div class="stepline">${values.map((v, i) => `<div class="${i === values.length - 1 ? 'now' : ''}"><b style="height:${26 + (span ? (v - min) / Math.max(span, .4) * 92 : 40)}px">${labels ? labels[i] : ''}</b></div>`).join('')}</div>`;
   }
-  function ring(pct, size = 52) {
-    const r = size / 2 - 4, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct)) / 100;
-    return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px;flex:none"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--fill2)" stroke-width="5"/>
-      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
-  }
-  const prog = pct => `<div class="prog"><i style="width:${Math.max(0, Math.min(100, pct || 0)).toFixed(1)}%"></i></div>`;
+  const prog = (pct, cls = '') => `<div class="prog ${cls}"><i style="width:${Math.max(0, Math.min(100, pct || 0)).toFixed(1)}%"></i></div>`;
   // Segmented tabs for switching a view (one choice). Chips are for picking/tagging values.
   const seg = (opts, cur, attr, style = '') => `<div class="seg" role="tablist" style="${style}">${opts.map(([v, l]) => `<button role="tab" class="${v === cur ? 'on' : ''}" aria-selected="${v === cur}" data-${attr}="${v}">${l}</button>`).join('')}</div>`;
   const steps = (n, on) => '<div class="steps">' + Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('') + '</div>';
@@ -106,12 +98,29 @@
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t);
     setTimeout(() => t.remove(), 1800);
   }
-  const nav = (title, right = '', back = 'history') => `<div class="nav"><button class="icon-btn glass" data-back="${back}" aria-label="뒤로">${icon('back')}</button><div class="t-head">${esc(title)}</div><div class="side">${right}</div></div>`;
+  // ---------- shared screen frame ----------
+  const gi = (name, label, attrs) => `<button class="gi" aria-label="${label}" ${attrs}>${icon(name)}</button>`;
+  // Tab and record screens: title (or header tabs) + one icon, thin number + small unit, one line of text.
+  const tabs = (opts, cur) => `<div class="tabs" role="tablist">${opts.map(([v, l]) => `<button role="tab" aria-selected="${v === cur}" class="${v === cur ? 'on' : ''}" data-go="${v}">${l}</button>`).join('')}</div>`;
+  const head = ({ title, tabs: tb, action = '', big, unit = '', line = '', right = '', cls = '' }) => `<header class="gnb">${tb || `<h1>${esc(title)}</h1>`}<div class="side">${action}</div></header>
+    <div class="num"><span class="big ${cls}" id="big">${big}</span><span class="sup" id="sup">${unit}</span></div>
+    <div class="sub"><span id="line">${line}</span>${right}</div>`;
+  // Long numbers shrink until number + unit fit the width; the row height never changes.
+  function fitBig(root) {
+    root.querySelectorAll('.num').forEach(n => {
+      const b = n.querySelector('.big'); if (!b) return;
+      let size = b.textContent.includes(',') ? 112 : 124; // commas hang low
+      b.style.fontSize = size + 'px';
+      while (size > 44 && b.offsetWidth + n.querySelector('.sup').offsetWidth + 6 > n.clientWidth) { size -= 4; b.style.fontSize = size + 'px'; }
+    });
+  }
+  const pad = decimal => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? '.' : '00', '0', 'del'].map(k => `<button data-key="${k}" ${k === 'del' ? 'aria-label="지우기"' : ''}>${k === 'del' ? icon('del') : k}</button>`).join('')}</div>`;
+  const nav = (title, right = '', back = 'history') => `<div class="nav">${gi('back', '뒤로', `data-back="${back}"`)}<h1 class="t-head">${esc(title)}</h1><div class="side">${right}</div></div>`;
   function download(name, text, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const num = v => { const n = Number(String(v).replace(/[^\d.-]/g, '')); return isFinite(n) ? n : 0; };
 
-  C.kit = { ICONS, icon, MOODS, blob, spark, ring, prog, steps, seg, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
+  C.kit = { ICONS, icon, MOODS, blob, stepLine, gi, tabs, head, fitBig, pad, prog, steps, seg, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
 })(window.C = window.C || {});

@@ -3,13 +3,16 @@
   C.screens = C.screens || {};
   const ROUTES = [
     ['#/setup', 'setup'], ['#/home', 'home'],
-    ['#/mind', 'mind'], ['#/mind/diary/:day', 'diary'],
-    ['#/body', 'body'], ['#/body/meal/:day', 'meal'],
-    ['#/money', 'money'], ['#/money/spends', 'spends'],
-    ['#/goals', 'goals'], ['#/goals/job', 'job'], ['#/goals/job/:id', 'prep'], ['#/goals/books', 'books'], ['#/goals/item/:id', 'goal'],
+    ['#/calendar', 'calendar'], ['#/calendar/diary/:day', 'diary'],
+    ['#/routine', 'routine'], ['#/routine/:tab', 'routine'],
+    ['#/body', 'body'], ['#/body/meal/:day', 'meal'], ['#/body/weight/:day', 'weight'], ['#/body/sleep/:day', 'sleep'],
+    ['#/money', 'money'], ['#/money/spends', 'spends'], ['#/money/spend/:id', 'spend'],
+    ['#/goals', 'goals'], ['#/goals/job', 'job'], ['#/goals/job/:id', 'prep'], ['#/goals/item/:id', 'goal'],
     ['#/settings', 'settings'],
   ];
-  const TABS = [['#/home', 'home', 'Home'], ['#/mind', 'mind', 'Mind'], ['#/body', 'body', 'Body'], ['#/money', 'money', 'Money'], ['#/goals', 'target', 'Goals']];
+  const TABS = [['#/home', 'home', 'Home'], ['#/calendar', 'cal', 'Calendar'], ['#/routine', 'repeat', 'Routine'], ['#/body', 'body', 'Body'], ['#/money', 'money', 'Money']];
+  // addresses from before the redesign (saved goals still point at them)
+  const canon = h => h === '#/goals/books' ? '#/routine/books' : h.replace(/^#\/mind/, '#/calendar');
 
   function match(hash) {
     for (const [pat, name] of ROUTES) {
@@ -24,6 +27,7 @@
 
   const app = {
     st: null,
+    draft: {}, // unsaved record-screen input; survives re-renders, cleared when the address changes
     save(fn) { app.st = C.store.update(fn); return app.st; },
     go(hash) { if (location.hash === hash) app.render(); else location.hash = hash; },
     back(fallback) { if (history.length > 1 && app._navigated) history.back(); else app.go(fallback || '#/home'); },
@@ -31,6 +35,7 @@
       app.st = C.store.load();
       let hash = location.hash || '#/home';
       if (!app.st.profile.startDate && hash !== '#/setup') { location.replace('#/setup'); hash = '#/setup'; }
+      if (canon(hash) !== hash) { hash = canon(hash); history.replaceState(null, '', hash); }
       const m = match(hash) || { name: 'home', params: {} };
       const scr = C.screens[m.name] || C.screens.home;
       const view = document.getElementById('view');
@@ -43,6 +48,7 @@
       view.querySelectorAll('[data-back]').forEach(b => b.onclick = () => app.back(b.dataset.back !== 'history' ? b.dataset.back : null));
       view.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => app.go(b.dataset.go)));
       if (scr.bind) scr.bind(view, app.st, m.params);
+      C.kit.fitBig(view);
       if (!app._keepScroll) window.scrollTo(0, 0);
       app._keepScroll = false;
     },
@@ -50,9 +56,10 @@
   };
   C.app = app;
 
-  window.addEventListener('hashchange', () => { app._navigated = true; app.render(); });
+  window.addEventListener('hashchange', () => { app._navigated = true; app.draft = {}; app.render(); });
   window.addEventListener('DOMContentLoaded', () => {
     app.render();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => C.kit.fitBig(document.getElementById('view')));
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
   });
   // re-render when returning to the app (date may have changed)
