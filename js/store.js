@@ -16,7 +16,7 @@
       mom: { total: 0, balance: 0, payment: 600000, principal: 500000, day: 10, paidMonths: [] },
       savings: { name: '', start: null, end: null, monthly: 0, day: 11, balance: 0, lastPaidYM: null },
       goals: [], books: [],
-      habits: C.habits ? C.habits.DEFAULTS() : [], habitLog: {}, plants: { count: 6, interval: 10, log: [] },
+      habits: C.habits ? C.habits.DEFAULTS() : [], habitLog: {}, plants: C.plants ? C.plants.DEFAULTS() : { list: [] },
       weightStages: [{ target: 55, due: '2027-03-31' }, { target: 51, due: null }, { target: 48.5, due: null }],
     };
   }
@@ -28,9 +28,10 @@
     const out = Object.assign({}, raw);
     Object.keys(d).forEach(k => {
       if (!(k in out) || out[k] == null) out[k] = d[k];
-      else if (isObj(d[k]) && isObj(out[k]) && ['profile', 'settings', 'mom', 'savings', 'plants'].includes(k)) out[k] = Object.assign({}, d[k], out[k]);
+      else if (isObj(d[k]) && isObj(out[k]) && ['profile', 'settings', 'mom', 'savings'].includes(k)) out[k] = Object.assign({}, d[k], out[k]);
     });
     out.fixed = out.fixed.map((f, i) => f && !f.id ? Object.assign({}, f, { id: 'fx' + i }) : f); // stable ids for legacy items
+    if (!Array.isArray(out.plants.list)) out.plants = C.plants ? C.plants.DEFAULTS(out.plants) : d.plants; // one shared log → one per plant
     out.version = VERSION;
     return out;
   }

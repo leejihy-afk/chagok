@@ -63,8 +63,8 @@
           <div class="t-cap1 c2">${pre ? '2027년까지 ' + D.dday(now, '2027-01-01') + '일' : '올해의 ' + Math.round(yp.pct) + '% 지났어요'}</div></div></div>
           ${focus.length ? `<div class="divider"></div><div class="t-cap1 c3" style="margin-bottom:6px">${q}분기 집중</div><div class="chips">${focus.map(f => `<span class="tag">${K.esc(f)}</span>`).join('')}</div>` : ''}
         </div>
-        ${K.seg([['all', '전체'], ['q', q + '분기'], ['done', '완료']], filter, 'f', 'margin:4px 0 12px')}
-        <div class="card" style="padding:4px 16px">${list.length ? list.map(g => goalRow(g, st)).join('') : `<div class="empty-note">${filter === 'done' ? '완료한 목표가 여기에 모여요' : '목표가 없어요'}</div>`}</div>`;
+        ${K.seg([['all', '전체'], ['q', q + '분기'], ['done', '완료']], filter, 'f', 'margin:12px 0 20px')}
+        <div class="card" style="padding:6px 20px">${list.length ? list.map(g => goalRow(g, st)).join('') : `<div class="empty-note">${filter === 'done' ? '완료한 목표가 여기에 모여요' : '목표가 없어요'}</div>`}</div>`;
     },
     bind(root, st) {
       root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; C.app.refresh(); });
@@ -125,12 +125,12 @@
       let body = '';
       if (g.type === 'check') body = `<button class="btn btn-l ${g.done ? 'btn-tertiary' : 'btn-primary'} btn-block" id="chk">${g.done ? K.icon('check') + '완료했어요' : '완료로 표시하기'}</button>`;
       if (g.type === 'number') body = `<button class="btn btn-l btn-secondary btn-block" id="num">지금 값 업데이트</button>`;
-      if (g.type === 'stage') body = `<div class="card" style="padding:4px 16px">${(g.stages || []).map((x, i) => `<div class="li tap" data-st="${i}"><button class="tick ${i <= (g.stageIndex || 0) ? 'done' : ''}">${K.icon('check')}</button><div class="grow t-head ${i <= (g.stageIndex || 0) ? '' : 'c3'}">${K.esc(x)}</div>${i === (g.stageIndex || 0) ? '<span class="badge">지금</span>' : ''}</div>`).join('')}</div><p class="hint">지금 단계를 눌러서 바꿔요.</p>`;
+      if (g.type === 'stage') body = `<div class="card" style="padding:6px 20px">${(g.stages || []).map((x, i) => `<div class="li tap" data-st="${i}"><button class="tick ${i <= (g.stageIndex || 0) ? 'done' : ''}">${K.icon('check')}</button><div class="grow t-head ${i <= (g.stageIndex || 0) ? '' : 'c3'}">${K.esc(x)}</div>${i === (g.stageIndex || 0) ? '<span class="badge">지금</span>' : ''}</div>`).join('')}</div><p class="hint">지금 단계를 눌러서 바꿔요.</p>`;
       if (g.type === 'count') {
         const did = (g.log || []).includes(todayKey());
         const recent = (g.log || []).slice().sort().reverse().slice(0, 10);
         body = `<button class="btn btn-l ${did ? 'btn-tertiary' : 'btn-primary'} btn-block" id="log">${did ? K.icon('check') + '오늘 했어요' : '오늘 했어요'}</button>
-          ${recent.length ? `<div class="t-cap1 c3 sub-h">최근 기록</div><div class="card" style="padding:4px 16px">${recent.map(k => `<div class="li"><div class="grow t-callout">${D.label(D.parseDay(k))}</div></div>`).join('')}</div>` : ''}`;
+          ${recent.length ? `<div class="t-cap1 c3 sub-h">최근 기록</div><div class="card" style="padding:6px 20px">${recent.map(k => `<div class="li"><div class="grow t-callout">${D.label(D.parseDay(k))}</div></div>`).join('')}</div>` : ''}`;
       }
       return `${K.nav(g.title, `<button class="icon-btn" id="edit" aria-label="수정">${K.icon('pen')}</button>`, '#/goals')}
         <div class="card"><div class="row"><div class="ibox">${K.icon(g.icon || 'target')}</div><div class="grow"><div class="t-cap1 c3">${K.esc(s.sub)}</div><div class="t-title2">${s.value || (g.done ? '완료' : '진행 중')}</div></div>${g.due ? `<span class="badge">${C.events.ddayLabel(D.dday(new Date(), g.due))}</span>` : ''}</div>
@@ -173,7 +173,7 @@
         ${ups.length ? ups.map(e => `<div class="card"><div class="row"><span class="badge">${C.events.ddayLabel(D.dday(now, e.date))}</span><div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(C.events.evTitle(e))}</div><div class="t-cap1 c3 ellip">${K.esc(C.events.evWhen(e))}</div></div><button class="icon-btn" data-ed="${e.id}" aria-label="수정">${K.icon('dots')}</button></div>
             <button class="btn btn-s btn-tertiary" style="margin-top:12px" data-go="#/goals/job/${e.id}">${K.icon('pen')}준비 메모${e.prep && e.prep.items.length ? ' · ' + e.prep.items.filter(i => i.done).length + '/' + e.prep.items.length : ''}</button></div>`).join('')
           : '<div class="card empty-note">면접이나 전형 일정이 잡히면 추가해 주세요</div>'}
-        ${past.length ? `<div class="t-cap1 c3 sub-h">지난 일정</div><div class="card" style="padding:4px 16px">${past.map(e => `<div class="li"><div class="grow tap" data-ed="${e.id}" style="min-width:0"><div class="t-head ellip">${K.esc(C.events.evTitle(e))}</div><div class="t-cap1 c3">${D.short(D.parseDay(e.date))}</div></div>
+        ${past.length ? `<div class="t-cap1 c3 sub-h">지난 일정</div><div class="card" style="padding:6px 20px">${past.map(e => `<div class="li"><div class="grow tap" data-ed="${e.id}" style="min-width:0"><div class="t-head ellip">${K.esc(C.events.evTitle(e))}</div><div class="t-cap1 c3">${D.short(D.parseDay(e.date))}</div></div>
             <div class="chips end" style="flex-wrap:nowrap">${RESULT.map(([v, l]) => `<button class="chip ${e.result === v ? 'sel' : ''}" data-res="${e.id}:${v}" style="height:26px;padding:0 8px">${l}</button>`).join('')}</div></div>`).join('')}</div>` : ''}`;
     },
     bind(root, st) {

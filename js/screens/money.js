@@ -27,7 +27,7 @@
     return `<section class="sect">${head}
       <div class="row" style="margin-bottom:12px;align-items:baseline"><span class="t-callout">${p.remaining ? p.remaining + '건 남았어요' : '이번 달은 다 나갔어요'}</span><span class="t-cap1 c2" style="margin-left:auto">${sum}</span></div>
       ${p.items.length <= 10 ? K.steps(p.items.length, p.doneCount) : K.prog((p.doneCount / p.items.length) * 100)}
-      <div style="margin-top:8px">${p.items.map(row).join('')}</div></section>`;
+      <div style="margin-top:14px">${p.items.map(row).join('')}</div></section>`;
   }
 
   // ---------- this week in circles ----------
@@ -45,12 +45,12 @@
     const mom = M.momStatus(st.mom, now);
     if (!mom.setup) return `<section class="sect"><div class="card-h" style="margin:0"><h2 class="t-head">엄마께 갚기</h2>${setupHint('설정', 'mom')}</div></section>`;
     const n = M.momCount(st.mom), cols = n.total <= 20 ? 10 : 12, paid = momItem ? momItem.paid : false;
-    return `<div class="card" style="margin:24px 0 20px"><div class="card-h"><h2 class="t-head">엄마께 갚기</h2>${setupHint('수정', 'mom')}</div>
+    return `<div class="card" style="margin:36px 0"><div class="card-h"><h2 class="t-head">엄마께 갚기</h2>${setupHint('수정', 'mom')}</div>
       <div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:18px"><div><div style="display:flex;align-items:flex-start;gap:6px"><span class="mid">${n.paid}</span><span style="font-size:15px;line-height:15px;font-weight:400">/ ${n.total}번</span></div></div>
         ${n.total <= 60 ? `<div class="dots" style="grid-template-columns:repeat(${cols},${n.total > 36 ? 11 : 12}px)">${Array.from({ length: n.total }, (_, i) => `<i class="${i < n.paid ? 'k' : ''}" ${n.total > 36 ? 'style="width:11px;height:11px"' : ''}></i>`).join('')}</div>` : ''}</div>
       ${n.total > 60 ? `<div style="margin-top:14px">${K.prog(mom.pct)}</div>` : ''}
-      <div class="t-callout c2" style="margin-top:16px">${mom.done ? '다 갚았어요. 정말 수고했어요.' : `남은 ${won(st.mom.balance)} · ${K.ymLabel(mom.endYM)}이면 끝나요`}</div>
-      ${momItem ? `<button class="btn btn-m ${paid ? 'btn-tertiary' : 'btn-primary'} btn-block" id="momPay" style="margin-top:14px">${paid ? K.icon('check') + '이번 달 드렸어요' : '이번 달 ' + K.fmtWon(st.mom.payment) + '원 드렸어요'}</button>` : ''}</div>`;
+      <div class="t-callout c2" style="margin-top:22px">${mom.done ? '다 갚았어요. 정말 수고했어요.' : `남은 ${won(st.mom.balance)} · ${K.ymLabel(mom.endYM)}이면 끝나요`}</div>
+      ${momItem ? `<button class="btn btn-m ${paid ? 'btn-tertiary' : 'btn-primary'} btn-block" id="momPay" style="margin-top:20px">${paid ? K.icon('check') + '이번 달 드렸어요' : '이번 달 ' + K.fmtWon(st.mom.payment) + '원 드렸어요'}</button>` : ''}</div>`;
   }
 
   C.screens.money = {
@@ -64,7 +64,7 @@
       const momItem = M.payDays(st, now).items.find(x => x.kind === 'mom');
       const light = inst.changes.find(c => c.monthly < inst.monthlyNow);
       const line = wk.remaining < 0 ? '이번 주 예산을 넘었어요. 월요일에 다시 채워져요' : `하루에 ${K.fmtWon(M.perDay(wk.remaining, now))}원씩 쓸 수 있어요`;
-      const mrow = (l, v, strong) => `<div class="row" style="padding:7px 0"><span class="${strong ? 't-head' : 't-callout c2'}">${l}</span><span class="end ${strong ? 't-head' : 't-callout'}">${v}</span></div>`;
+      const mrow = (l, v, strong) => `<div class="row" style="padding:9px 0"><span class="${strong ? 't-head' : 't-callout c2'}">${l}</span><span class="end ${strong ? 't-head' : 't-callout'}">${v}</span></div>`;
 
       return K.head({ title: '이번 주 남은 돈', action: K.gi('plus', '지출 기록', 'data-go="#/money/spend/new"'), big: K.fmtWon(wk.remaining), unit: '원', line }) + bubbles(M.weekCats(st.spends, now)) + `
         ${feel.good + feel.bad ? `<div class="split"><div style="flex:${feel.good || .001}">잘 썼어요 ${feel.good}</div><div class="b" style="flex:${feel.bad || .001}">아쉬워요 ${feel.bad}</div></div>` : ''}
@@ -75,7 +75,7 @@
           <div class="weeks4">${hist.map((h, i) => `<div class="${i === 3 ? 'now' : ''}"><b style="height:${38 + h.used / maxH * 58}px">${h.used ? short(h.used) : '0'}<br>${h.label}</b></div>`).join('')}</div></section>
         ${payCard(st, now)}
         <section class="sect"><div class="card-h"><h2 class="t-head">이번 달 흐름 <span class="t-cap1 c3">${cyc.start.getMonth() + 1}.${cyc.start.getDate()} ~ ${cyc.end.getMonth() + 1}.${cyc.end.getDate()}</span></h2>${setupHint(st.profile.salary ? '수정' : '월급 입력', 'money')}</div>
-          ${st.profile.salary ? mrow('월급', won(mg.salary)) + mrow('고정 지출 · 엄마 · 적금', '−' + won(mg.fixed)) + mrow('할부', '−' + won(mg.installments)) + mrow('생활비', '−' + won(mg.living)) + mrow('모닝커피', '−' + won(mg.coffee)) + '<div class="divider" style="margin:6px 0"></div>' + mrow('이번 달 여유', `<span style="${mg.margin < 0 ? 'color:var(--warn)' : ''}">${won(mg.margin)}</span>`, 1)
+          ${st.profile.salary ? mrow('월급', won(mg.salary)) + mrow('고정 지출 · 엄마 · 적금', '−' + won(mg.fixed)) + mrow('할부', '−' + won(mg.installments)) + mrow('생활비', '−' + won(mg.living)) + mrow('모닝커피', '−' + won(mg.coffee)) + '<div class="divider" style="margin:12px 0"></div>' + mrow('이번 달 여유', `<span style="${mg.margin < 0 ? 'color:var(--warn)' : ''}">${won(mg.margin)}</span>`, 1)
             : '<div class="empty-note">월급을 넣으면 이번 달 여유를 계산해요</div>'}</section>
         <section class="sect"><div class="card-h"><h2 class="t-head">할부</h2>${setupHint(st.installments.length ? '관리' : '추가', 'installments')}</div>
           ${inst.active.length ? `<div class="t-display" style="font-size:36px;line-height:44px">${K.fmtWon(inst.monthlyNow)}<span class="unit" style="font-size:15px;letter-spacing:0">원 / 월</span></div>
@@ -110,11 +110,10 @@
       const f = C.app.draft.spend || (C.app.draft.spend = ex ? { v: String(ex.amount), cat: ex.category, good: ex.good, memo: ex.memo || '', date: ex.date } : { v: '', cat: '식비', good: undefined, memo: '', date: todayKey() });
       const n = +f.v || 0, line = spendLine(st, f, ex);
       return K.head({ title: ex ? '지출 수정' : '지출 기록', action: K.gi('close', '닫기', 'data-back="#/money"'), big: K.fmtWon(n), unit: '원', line, cls: n ? '' : 'dim', right: ex ? '<button class="btn btn-danger btn-s" id="del" style="height:22px">지우기</button>' : '' }) + `
-        <div class="chips" style="margin:22px 0 20px">${M.CATS.map(c => `<button class="chip ${c === f.cat ? 'sel' : ''}" data-c="${c}">${c}</button>`).join('')}</div>
-        <div class="duo"><button class="${f.good === true ? 'on' : ''}" data-g="1" aria-pressed="${f.good === true}">잘 썼어요</button><button class="b ${f.good === false ? 'on' : ''}" data-g="0" aria-pressed="${f.good === false}">아쉬워요</button></div>
-        <div class="meta2"><input class="line-in" id="memo" placeholder="메모" aria-label="메모" value="${K.esc(f.memo)}"><input class="line-in" id="dt" type="date" aria-label="날짜" value="${f.date}" max="${todayKey()}"></div>
-        ${K.pad(false)}
-        <div class="bottom-cta"><button class="btn btn-l btn-primary btn-block" id="save" ${n ? '' : 'disabled'}>${ex ? '저장' : '기록하기'}</button></div>`;
+        <div class="ask"><h2>어디에 썼어요?</h2><div class="cats">${M.CATS.map(c => `<button class="chip ${c === f.cat ? 'sel' : ''}" data-c="${c}" aria-pressed="${c === f.cat}">${c}</button>`).join('')}</div></div>
+        <div class="ask inline"><h2>어떤 소비였어요?</h2><div class="chips"><button class="chip ${f.good === true ? 'sel' : ''}" data-g="1" aria-pressed="${f.good === true}">잘 썼어요</button><button class="chip b ${f.good === false ? 'sel' : ''}" data-g="0" aria-pressed="${f.good === false}">아쉬워요</button></div></div>
+        <div class="meta2"><input class="line-in" id="memo" placeholder="메모 남기기" aria-label="메모" value="${K.esc(f.memo)}"><input class="line-in" id="dt" type="date" aria-label="날짜" value="${f.date}" max="${todayKey()}"></div>
+        ${K.padPanel(false, `<button class="btn btn-l btn-primary btn-block" id="save" ${n ? '' : 'disabled'}>${ex ? '저장' : '기록하기'}</button>`)}`;
     },
     bind(root, st, p) {
       const f = C.app.draft.spend, ex = st.spends.find(x => x.id === p.id), $ = q => root.querySelector(q);

@@ -22,7 +22,7 @@
       // shown sorted (fixed costs by day); data-i keeps the stored index for editing
       const list = C.app.st[kind].map((x, i) => [x, i]);
       if (cfg.order) list.sort((a, b) => cfg.order(a[0]) - cfg.order(b[0]) || a[1] - b[1]);
-      return `<h3 class="t-title2">${cfg.title}</h3><div class="card" style="padding:4px 16px">${list.length ? list.map(([x, i]) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
+      return `<h3 class="t-title2">${cfg.title}</h3><div class="card" style="padding:6px 20px">${list.length ? list.map(([x, i]) => `<div class="li tap" data-i="${i}"><div class="grow"><div class="t-head ellip">${K.esc(x.name || '이름 없음')}</div><div class="t-cap1 c3">${K.esc(cfg.sub(x))}</div></div><div class="end c3">${K.icon('right')}</div></div>`).join('') : '<div class="empty-note">아직 없어요</div>'}</div>
         <div class="acts"><button class="btn btn-m btn-tertiary" data-close>닫기</button><button class="btn btn-m btn-secondary" data-add>${K.icon('plus')}추가</button></div>`;
     };
     const open = () => K.sheet(draw(), (el, close) => {
@@ -104,14 +104,14 @@
       const fixedSum = st.fixed.reduce((a, f) => a + (+f.amount || 0), 0);
       return `${K.nav('설정', '', '#/home')}
         <div class="t-cap1 c3 sub-h">나</div>
-        <div class="card" style="padding:4px 16px">
+        <div class="card" style="padding:6px 20px">
           ${row('profile', 'body', '나의 정보', [p.heightCm && p.heightCm + 'cm', p.birthYear && p.birthYear + '년생', '활동량 ' + ACT[p.activity || 'mid']].filter(Boolean).join(' · '))}
           ${row('stages', 'scale', '몸무게 단계 목표', st.weightStages.map(s => s.target + 'kg').join(' → '))}
           ${row('motto', 'spark', '올해의 한 문장', st.settings.motto)}
           ${row('books', 'book', '책 표지 검색', st.settings.booksKey ? '내 키 사용 중' : '무료 공용 검색')}
         </div>
         <div class="t-cap1 c3 sub-h">돈</div>
-        <div class="card" style="padding:4px 16px">
+        <div class="card" style="padding:6px 20px">
           ${row('money', 'money', '월급 · 주간 예산', (p.salary ? won(p.salary) + ' · ' : '') + '주 ' + won(st.settings.weeklyBudget))}
           ${row('fixed', 'home2', '고정 지출', st.fixed.length ? st.fixed.length + '개 · 월 ' + won(fixedSum) : '추가해 주세요')}
           ${row('installments', 'cal', '할부', st.installments.length ? st.installments.length + '개' : '추가해 주세요')}

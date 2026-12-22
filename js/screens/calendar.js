@@ -21,8 +21,8 @@
     const t = todayKey(), d = D.parseDay(sel), e = st.diary[sel];
     const evs = st.events.filter(x => x.date === sel).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     const state = x => x.status === 'cancelled' ? '취소' : x.status === 'done' ? '다녀옴' : x.time || '';
-    return `<section class="sect" style="padding:0">
-      <div class="row" style="height:48px"><h2 class="t-head">${sel === t ? '오늘' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + D.WD[d.getDay()] + '요일'}</h2></div>
+    return `<section class="sect" style="padding-bottom:12px">
+      <div class="row" style="margin-bottom:14px"><h2 class="t-head">${sel === t ? '오늘' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + D.WD[d.getDay()] + '요일'}</h2></div>
       ${evs.map(x => `<button class="lk" data-ev="${x.id}"><span class="row ellip" style="font-weight:500"><i class="sq"></i><span class="ellip ${x.status === 'cancelled' ? 'td-done' : ''}">${K.esc(C.events.evTitle(x))}</span></span><span class="v" style="flex:none">${state(x)}</span></button>`).join('')}
       ${sel <= t ? `<div class="lk"><span class="row" style="font-weight:500"><i class="sq r"></i>${e && Number.isInteger(e.mood) ? K.MOODS[e.mood].k : sel === t ? '오늘의 기분' : '이날의 기분'}</span><button class="btn btn-s ${e ? 'btn-tertiary' : 'btn-primary'}" data-go="#/calendar/diary/${sel}">${e ? '일기 보기' : '일기 쓰기'}</button></div>`
         : !evs.length ? '<div class="empty-note" style="padding-top:0">아직 일정이 없어요</div>' : ''}
@@ -40,7 +40,7 @@
       return K.head({
         title: '기분과 일정', action: K.gi('plus', '일정 추가', 'id="addEv"'), big: Number(viewYM.slice(5)), unit: '월' + (viewYM.slice(0, 4) !== String(now.getFullYear()) ? ' ' + viewYM.slice(0, 4) : ''), line,
         right: `<span class="opts"><button id="pm" aria-label="이전 달" class="on">${K.icon('back')}</button><button id="nm" aria-label="다음 달" class="on">${K.icon('right')}</button></span>`,
-      }) + grid(st, viewYM) + dayPanel(st) + (mm.total ? `<section class="sect" style="margin-top:4px"><div class="card-h"><h2 class="t-head">한 달 기분</h2><span class="t-cap1 c3">${mm.total}일 기록</span></div>
+      }) + grid(st, viewYM) + dayPanel(st) + (mm.total ? `<section class="sect"><div class="card-h"><h2 class="t-head">한 달 기분</h2><span class="t-cap1 c3">${mm.total}일 기록</span></div>
           <div class="moodbar">${mm.top.map(x => `<i style="flex:${x.days};background:${K.MOODS[x.mood].c}"></i>`).join('')}</div>
           <div class="legend">${mm.top.map(x => `<span><i style="background:${K.MOODS[x.mood].c}"></i>${K.MOODS[x.mood].k} ${x.days}일</span>`).join('')}</div></section>` : '');
     },
@@ -65,7 +65,7 @@
       const f = C.app.draft.diary || (C.app.draft.diary = { mood: Number.isInteger(e.mood) ? e.mood : null, text: e.text || '', thanks: e.thanks || '' });
       return K.head({ title: '마음일기', action: K.gi('close', '닫기', 'data-back="#/calendar"'), big: d.getDate(), unit: '일 ' + D.WD[d.getDay()] + '요일', line: p.day === todayKey() ? '오늘은 어떤 하루였어요?' : '이날은 어떤 하루였어요?' }) + `
         <div class="moods ${f.mood == null ? '' : 'has'}">${K.MOODS.map((m, i) => `<button class="${f.mood === i ? 'sel' : ''}" data-m="${i}" aria-pressed="${f.mood === i}"><span class="c">${K.blob(i, 40)}</span>${m.k}</button>`).join('')}</div>
-        <label class="line-f" style="margin-top:22px"><span>있었던 일과 마음</span><textarea class="line-in" id="tx" rows="5" placeholder="편하게 적어요. 한 줄이어도 괜찮아요">${K.esc(f.text)}</textarea></label>
+        <label class="line-f" style="margin-top:36px"><span>있었던 일과 마음</span><textarea class="line-in" id="tx" rows="5" placeholder="편하게 적어요. 한 줄이어도 괜찮아요">${K.esc(f.text)}</textarea></label>
         <label class="line-f"><span>감사한 것 한 줄</span><input class="line-in" id="th" placeholder="작은 것도 괜찮아요" value="${K.esc(f.thanks)}"></label>
         ${st.diary[p.day] ? '<button class="btn btn-danger btn-s" id="del">이 일기 지우기</button>' : ''}
         <div class="bottom-cta"><button class="btn btn-l btn-primary btn-block" id="save" ${f.mood == null ? 'disabled' : ''}>${f.mood == null ? '기분을 골라주세요' : '남기기'}</button></div>`;

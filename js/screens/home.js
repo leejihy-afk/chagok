@@ -148,9 +148,18 @@
       extra.push({ id: 'pay:' + x.id, label, sub, done: x.status === 'done' });
     });
     st.events.filter(e => e.kind === 'pilates' && e.date === t && e.status !== 'cancelled').forEach(e => extra.push({ id: 'pil:' + e.id, label: '필라테스 다녀왔어요' + (e.time ? ' · ' + e.time : ''), done: e.status === 'done' }));
-    const pl = C.plants.status(st.plants, now);
-    if (st.plants.count && (pl.due || (pl.last === t && st.plants.log.length > 1))) extra.push({ id: 'plant', label: '화분 ' + st.plants.count + '개 물 주기', done: pl.last === t });
+    const pl = C.plants.summary(st.plants.list, now), who = l => l.length <= 2 ? l.map(p => p.name).join(', ') : '화분 ' + l.length + '개';
+    if (pl.due.length) extra.push({ id: 'plant', label: who(pl.due) + ' 물 주기', done: false });
+    else if (pl.doneDue.length) extra.push({ id: 'plant', label: who(pl.doneDue) + ' 물 주기', done: true });
     return { main, extra };
+  }
+
+  // Coming pay days: the next 7 days, or just the nearest one when the week is quiet.
+  function soonSection(st, now) {
+    let l = C.money.paysSoon(st, now); if (!l.length) l = C.money.paysSoon(st, now, 31).slice(0, 1);
+    if (!l.length) return '';
+    return `<section class="sect"><div class="card-h"><h2 class="t-head">곧 나가는 돈</h2><button class="btn btn-text btn-s" style="height:20px" data-go="#/money">전체 보기</button></div>
+      ${l.map(x => { const d = D.parseDay(x.date); return `<div class="li tap" data-go="#/money"><div class="pay-day"><b>${d.getDate()}</b><span>${D.WD[d.getDay()]}</span></div><div class="grow"><div class="t-callout ellip">${K.esc(x.name)}</div><div class="t-cap1 c3">${x.amount ? K.fmtWon(x.amount) + '원' : '금액은 그달마다 달라요'}${x.how === 'card' ? ' · 카드' : ''}</div></div><span class="badge ${x.dday ? 'n' : ''}">${x.dday ? 'D-' + x.dday : '오늘'}</span></div>`; }).join('')}</section>`;
   }
 
   C.screens.home = {
@@ -170,8 +179,8 @@
 
       return K.head({ title: D.label(now), action: K.gi('gear', '설정', 'data-go="#/settings"'), big: main.filter(c => c.done).length, unit: '/ ' + main.length, line: K.esc(cheer).replace(/\n/g, ' ') }) + `
         <div class="six">${main.map(c => `<button class="${c.done ? 'k' : ''}" data-chk="${c.id}" aria-pressed="${c.done}">${K.icon(c.done ? 'check' : c.icon)}<span>${K.esc(c.label)}</span></button>`).join('')}</div>
-        <section class="sect" style="margin-top:26px;padding:0 0 14px">
-          <div class="row" style="height:48px"><h2 class="t-head">할 일</h2><span class="end">${K.gi('plus', '할 일 추가', 'id="tAdd"')}</span></div>
+        <section class="sect" style="margin-top:40px">
+          <div class="row" style="margin-bottom:12px"><h2 class="t-head">할 일</h2><span class="end">${K.gi('plus', '할 일 추가', 'id="tAdd"')}</span></div>
           ${morning ? `<div class="td"><span class="dot-y"></span><span class="grow t-callout">어젯밤 잘 잤어요?</span><button class="btn btn-s btn-primary" data-go="#/body/sleep/${t}">기록</button></div>` : ''}
           ${night ? `<div class="td"><span class="dot-o"></span><span class="grow t-callout">오늘 하루는 어땠어요?</span><button class="btn btn-s btn-primary" data-go="#/calendar/diary/${t}">쓰기</button></div>` : ''}
           ${L.carry.map(c => carryRow(c, yest)).join('')}
@@ -179,6 +188,7 @@
           ${L.items.map(todoRow).join('')}
           ${!L.items.length && !L.carry.length && !extra.length && !morning && !night ? '<div class="empty-note" style="padding:4px 0">오늘 할 일을 하나만 적어봐요</div>' : ''}
         </section>
+        ${soonSection(st, now)}
         <button class="lk" data-go="#/calendar"><span>다음 일정</span><span class="v">${next ? K.esc(evTitle(next)) + ' · ' + ddayLabel(D.dday(now, next.date)) : '아직 없어요'}</span></button>
         <button class="lk" data-go="#/money"><span>이번 주 남은 돈</span><span class="v">${K.fmtWon(wk.remaining)}원</span></button>
         ${job ? `<button class="lk" data-go="#/goals/job"><span>${K.esc(job.title)}</span><span class="v">${job.due ? ddayLabel(D.dday(now, job.due)) : ''}</span></button>` : ''}
@@ -197,7 +207,10 @@
         C.app.save(s => {
           if (id.startsWith('pay:')) { const it = C.money.payDays(s, new Date()).items.find(x => x.id === id.slice(4)); if (it) C.money.togglePay(s, it, todayKey()); }
           else if (id.startsWith('pil:')) { const e = s.events.find(x => x.id === id.slice(4)); e.status = e.status === 'done' ? 'planned' : 'done'; }
-          else if (id === 'plant') C.plants[s.plants.log.includes(t) ? 'unwater' : 'water'](s.plants, t);
+          else if (id === 'plant') {
+            const pl = C.plants.summary(s.plants.list, new Date());
+            if (pl.due.length) pl.due.forEach(p => C.plants.water(p, t)); else pl.doneDue.forEach(p => C.plants.unwater(p, t));
+          }
         });
         C.app.refresh();
       });

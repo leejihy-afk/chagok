@@ -115,6 +115,8 @@
     });
   }
   const pad = decimal => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? '.' : '00', '0', 'del'].map(k => `<button data-key="${k}" ${k === 'del' ? 'aria-label="지우기"' : ''}>${k === 'del' ? icon('del') : k}</button>`).join('')}</div>`;
+  // Keypad and save button share one raised panel at the bottom, apart from what is being filled in above.
+  const padPanel = (decimal, btn) => `<div class="padpanel">${pad(decimal)}${btn}</div>`;
   const nav = (title, right = '', back = 'history') => `<div class="nav">${gi('back', '뒤로', `data-back="${back}"`)}<h1 class="t-head">${esc(title)}</h1><div class="side">${right}</div></div>`;
   function download(name, text, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
@@ -122,5 +124,5 @@
   }
   const num = v => { const n = Number(String(v).replace(/[^\d.-]/g, '')); return isFinite(n) ? n : 0; };
 
-  C.kit = { ICONS, icon, MOODS, blob, stepLine, gi, tabs, head, fitBig, pad, prog, steps, seg, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
+  C.kit = { ICONS, icon, MOODS, blob, stepLine, gi, tabs, head, fitBig, pad, padPanel, prog, steps, seg, esc, fmtWon, fmtKg, fmtDelta, ymLabel, nl2br, sheet, toast, nav, download, num };
 })(window.C = window.C || {});

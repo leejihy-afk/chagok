@@ -72,15 +72,15 @@
       return K.head({ title: '몸무게', action: K.gi('plus', '몸무게 기록', `data-go="#/body/weight/${t}"`), big: ws ? K.fmtKg(ws.current) : '–', unit: 'kg', line,
         right: `<span class="opts">${[['week', '7일'], ['month', '한 달'], ['all', '전체']].map(([v, l]) => `<button class="${range === v ? 'on' : ''}" data-r="${v}">${l}</button>`).join('')}</span>` }) + `
         ${pts.length ? K.stepLine(pts.map(x => x.kg), pts.map(x => pts.length > 8 ? '' : K.fmtKg(x.kg))) : ''}
-        ${ws ? `<section class="sect" style="margin-top:22px"><div class="card-h"><h2 class="t-head">${st1.target}kg까지 ${ws.toTarget.toFixed(1)}kg</h2><span class="t-cap1 c3">${st1.due ? dayTitle(st1.due) + '까지' : ws.stageIndex + 1 + '단계'}</span></div>
+        ${ws ? `<section class="sect" style="margin-top:36px"><div class="card-h"><h2 class="t-head">${st1.target}kg까지 ${ws.toTarget.toFixed(1)}kg</h2><span class="t-cap1 c3">${st1.due ? dayTitle(st1.due) + '까지' : ws.stageIndex + 1 + '단계'}</span></div>
           ${K.prog(ws.pctStage)}
-          <div class="stat3" style="margin-top:16px"><div><b>${signed(ws.week)}</b><span>이번 주</span></div><div><b>${signed(ws.sinceStart)}</b><span>시작하고 ${ws.daysSinceStart}일</span></div><div><b>${ws.nextStage ? ws.nextStage.target : st1.target}</b><span>${ws.nextStage ? '다음 목표' : '마지막 목표'}</span></div></div>
-          ${pace === 'fast' ? '<p class="t-callout" style="margin-top:14px">일주일 사이 0.5kg 넘게 빠졌어요. 조금 천천히 가도 괜찮아요.</p>' : pace === 'healthy' ? '<p class="t-callout" style="margin-top:14px">건강한 속도로 가고 있어요.</p>' : ''}</section>` : ''}
+          <div class="stat3" style="margin-top:24px"><div><b>${signed(ws.week)}</b><span>이번 주</span></div><div><b>${signed(ws.sinceStart)}</b><span>시작하고 ${ws.daysSinceStart}일</span></div><div><b>${ws.nextStage ? ws.nextStage.target : st1.target}</b><span>${ws.nextStage ? '다음 목표' : '마지막 목표'}</span></div></div>
+          ${pace === 'fast' ? '<p class="t-callout" style="margin-top:22px">일주일 사이 0.5kg 넘게 빠졌어요. 조금 천천히 가도 괜찮아요.</p>' : pace === 'healthy' ? '<p class="t-callout" style="margin-top:22px">건강한 속도로 가고 있어요.</p>' : ''}</section>` : ''}
         ${sleepCard(st, now)}
         <button class="lk" style="border:0" data-go="#/body/meal/${t}"><span>오늘 식단</span><span class="v">${mealN} / 3끼</span></button>
         <div class="lk"><span>필라테스</span><span class="row" style="gap:14px"><span class="v">이번 주 ${pil.filter(e => e.status === 'done').length} / ${pilTarget}번</span><button class="btn btn-s btn-secondary" id="pAdd">예약</button></span></div>
         ${pil.map(e => `<div class="li tap" data-p="${e.id}" style="border-top:1px solid var(--line)"><span class="grow t-callout">${K.esc(C.events.evWhen(e))}</span>${statusBadge(e)}</div>`).join('')}
-        ${recent.length ? `<section class="sect"><h2 class="t-head" style="margin-bottom:4px">지난 몸무게</h2>${recent.map(k => { const prev = keys[keys.indexOf(k) - 1], dl = prev ? Math.round((st.weights[k] - st.weights[prev]) * 10) / 10 : null; return `<div class="li tap" data-go="#/body/weight/${k}"><span class="grow t-callout">${D.short(D.parseDay(k))}</span><span class="t-cap1 c3">${dl == null ? '' : signed(dl)}</span><span class="t-head" style="width:44px;text-align:right">${K.fmtKg(st.weights[k])}</span></div>`; }).join('')}</section>` : ''}`;
+        ${recent.length ? `<section class="sect"><h2 class="t-head" style="margin-bottom:10px">지난 몸무게</h2>${recent.map(k => { const prev = keys[keys.indexOf(k) - 1], dl = prev ? Math.round((st.weights[k] - st.weights[prev]) * 10) / 10 : null; return `<div class="li tap" data-go="#/body/weight/${k}"><span class="grow t-callout">${D.short(D.parseDay(k))}</span><span class="t-cap1 c3">${dl == null ? '' : signed(dl)}</span><span class="t-head" style="width:44px;text-align:right">${K.fmtKg(st.weights[k])}</span></div>`; }).join('')}</section>` : ''}`;
     },
     bind(root, st) {
       root.querySelector('#pAdd').onclick = () => C.events.eventSheet('pilates');
@@ -101,7 +101,7 @@
       const line = !f.v ? (cur != null ? '숫자를 눌러 고쳐요' : prevK ? '지난 기록은 ' + K.fmtKg(st.weights[prevK]) + 'kg이었어요' : '오늘 몸무게를 눌러주세요') : !good ? '몸무게를 이어서 눌러주세요' : dl == null ? '첫 기록이에요' : dl === 0 ? '지난 기록과 같아요' : `지난 기록보다 ${Math.abs(dl).toFixed(1)}kg ${dl < 0 ? '줄었어요' : '늘었어요'}`;
       return K.head({ title: p.day === todayKey() ? '오늘 몸무게' : dayTitle(p.day) + ' 몸무게', action: K.gi('close', '닫기', 'data-back="#/body"'), big: f.v || (ghost ? K.fmtKg(ghost) : '0'), unit: 'kg', line, cls: f.v ? '' : 'dim',
         right: cur != null ? '<button class="btn btn-danger btn-s" id="del" style="height:22px">지우기</button>' : '' }) +
-        `<div style="height:28px"></div>${K.pad(true)}<div class="bottom-cta"><button class="btn btn-l btn-primary btn-block" id="save" ${good ? '' : 'disabled'}>기록하기</button></div>`;
+        K.padPanel(true, `<button class="btn btn-l btn-primary btn-block" id="save" ${good ? '' : 'disabled'}>기록하기</button>`);
     },
     bind(root, st, p) {
       const f = C.app.draft.weight;

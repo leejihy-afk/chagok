@@ -118,6 +118,15 @@
     return { start, end, items, doneCount: items.length - left.length, remaining: left.length,
       remainingSum: left.reduce((a, x) => a + (x.amount || 0), 0), remainingUnknown: left.filter(x => !x.amount).length };
   }
+  // What leaves within the next n days (also past the end of this cycle). Items due today that carry a check
+  // already sit in Home's to-dos, so only the check-less ones are listed for today.
+  function paysSoon(st, now, n = 7) {
+    const cur = payDays(st, now), next = payDays(st, D.addDays(cur.end, 1)), today = D.dayKey(now);
+    return cur.items.concat(next.items)
+      .map(x => Object.assign({}, x, { dday: D.daysBetween(now, D.parseDay(x.date)) }))
+      .filter(x => !x.paid && x.dday <= n && (x.dday > 0 || (x.date === today && !x.check)))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
   function markFixed(st, id, due, on) { st.fixedPaid = st.fixedPaid || {}; st.fixedPaid[id] = { due, on }; return st; }
   function unmarkFixed(st, id) { if (st.fixedPaid) delete st.fixedPaid[id]; return st; }
   // Check / uncheck one pay-day item (mom, savings or a fixed cost) for its due date in this cycle.
@@ -173,5 +182,5 @@
     return values.map((_, i) => ({ x: minR + i * minR * 2, y: h / 2, r: minR }));
   }
 
-  C.money = { spendFeel, weekCats, perDay, momCount, packBubbles, CATS, BUDGET_CATS, weekSpend, weeklyHistory, installmentStatus, installmentsSummary, momStatus, payMom, unpayMom, savingsStatus, paySavings, monthlyMargin, monthsBetween, payDays, markFixed, unmarkFixed, togglePay };
+  C.money = { spendFeel, weekCats, perDay, momCount, packBubbles, CATS, BUDGET_CATS, weekSpend, weeklyHistory, installmentStatus, installmentsSummary, momStatus, payMom, unpayMom, savingsStatus, paySavings, monthlyMargin, monthsBetween, payDays, paysSoon, markFixed, unmarkFixed, togglePay };
 })(window.C = window.C || {});
