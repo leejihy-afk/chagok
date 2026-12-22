@@ -22,9 +22,9 @@
         <div class="grow" style="min-width:0"><div class="t-head ellip">${K.esc(x.name)}</div><div class="t-cap1 c3">${sub}</div></div>${right}</div>`;
     };
     const head = `<div class="card-h"><h2 class="t-head">나가는 날 <span class="t-cap1 c3">${range}</span></h2>${setupHint('관리', 'fixed')}</div>`;
-    if (!p.items.length) return `<section class="sect">${head}<div class="empty-note">고정 지출에 나가는 날을 넣으면 날짜순으로 보여요</div></section>`;
+    if (!p.items.length) return `<section class="card">${head}<div class="empty-note">고정 지출에 나가는 날을 넣으면 날짜순으로 보여요</div></section>`;
     const sum = p.remaining ? (p.remainingSum ? won(p.remainingSum) : '') + (p.remainingUnknown ? (p.remainingSum ? ' + ' : '') + '카드값' : '') : '';
-    return `<section class="sect">${head}
+    return `<section class="card">${head}
       <div class="row" style="margin-bottom:12px;align-items:baseline"><span class="t-callout">${p.remaining ? p.remaining + '건 남았어요' : '이번 달은 다 나갔어요'}</span><span class="t-cap1 c2" style="margin-left:auto">${sum}</span></div>
       ${p.items.length <= 10 ? K.steps(p.items.length, p.doneCount) : K.prog((p.doneCount / p.items.length) * 100)}
       <div style="margin-top:14px">${p.items.map(row).join('')}</div></section>`;
@@ -43,9 +43,9 @@
   }
   function momCard(st, now, momItem) {
     const mom = M.momStatus(st.mom, now);
-    if (!mom.setup) return `<section class="sect"><div class="card-h" style="margin:0"><h2 class="t-head">엄마께 갚기</h2>${setupHint('설정', 'mom')}</div></section>`;
+    if (!mom.setup) return `<section class="card"><div class="card-h" style="margin:0"><h2 class="t-head">엄마께 갚기</h2>${setupHint('설정', 'mom')}</div></section>`;
     const n = M.momCount(st.mom), cols = n.total <= 20 ? 10 : 12, paid = momItem ? momItem.paid : false;
-    return `<div class="card" style="margin:36px 0"><div class="card-h"><h2 class="t-head">엄마께 갚기</h2>${setupHint('수정', 'mom')}</div>
+    return `<div class="card" ><div class="card-h"><h2 class="t-head">엄마께 갚기</h2>${setupHint('수정', 'mom')}</div>
       <div class="row" style="align-items:flex-end;justify-content:space-between;margin-top:18px"><div><div style="display:flex;align-items:flex-start;gap:6px"><span class="mid">${n.paid}</span><span style="font-size:15px;line-height:15px;font-weight:400">/ ${n.total}번</span></div></div>
         ${n.total <= 60 ? `<div class="dots" style="grid-template-columns:repeat(${cols},${n.total > 36 ? 11 : 12}px)">${Array.from({ length: n.total }, (_, i) => `<i class="${i < n.paid ? 'k' : ''}" ${n.total > 36 ? 'style="width:11px;height:11px"' : ''}></i>`).join('')}</div>` : ''}</div>
       ${n.total > 60 ? `<div style="margin-top:14px">${K.prog(mom.pct)}</div>` : ''}
@@ -69,20 +69,20 @@
       return K.head({ title: '이번 주 남은 돈', action: K.gi('plus', '지출 기록', 'data-go="#/money/spend/new"'), big: K.fmtWon(wk.remaining), unit: '원', line }) + bubbles(M.weekCats(st.spends, now)) + `
         ${feel.good + feel.bad ? `<div class="split"><div style="flex:${feel.good || .001}">잘 썼어요 ${feel.good}</div><div class="b" style="flex:${feel.bad || .001}">아쉬워요 ${feel.bad}</div></div>` : ''}
         ${momCard(st, now, momItem)}
-        <section class="sect"><div class="card-h"><h2 class="t-head">최근에 쓴 돈</h2><button class="btn btn-text btn-s" style="height:20px" data-go="#/money/spends">전체 보기</button></div>
+        <section class="card"><div class="card-h"><h2 class="t-head">최근에 쓴 돈</h2><button class="btn btn-text btn-s" style="height:20px" data-go="#/money/spends">전체 보기</button></div>
           ${recent.length ? recent.map(spendRow).join('') : '<div class="empty-note">+를 눌러 첫 지출을 적어봐요</div>'}</section>
-        <section class="sect"><div class="card-h"><h2 class="t-head">한 주에 쓴 돈</h2><span class="t-cap1 c3">예산 ${K.fmtWon(wk.budget)}원</span></div>
+        <section class="card"><div class="card-h"><h2 class="t-head">한 주에 쓴 돈</h2><span class="t-cap1 c3">예산 ${K.fmtWon(wk.budget)}원</span></div>
           <div class="weeks4">${hist.map((h, i) => `<div class="${i === 3 ? 'now' : ''}"><b style="height:${38 + h.used / maxH * 58}px">${h.used ? short(h.used) : '0'}<br>${h.label}</b></div>`).join('')}</div></section>
         ${payCard(st, now)}
-        <section class="sect"><div class="card-h"><h2 class="t-head">이번 달 흐름 <span class="t-cap1 c3">${cyc.start.getMonth() + 1}.${cyc.start.getDate()} ~ ${cyc.end.getMonth() + 1}.${cyc.end.getDate()}</span></h2>${setupHint(st.profile.salary ? '수정' : '월급 입력', 'money')}</div>
+        <section class="card"><div class="card-h"><h2 class="t-head">이번 달 흐름 <span class="t-cap1 c3">${cyc.start.getMonth() + 1}.${cyc.start.getDate()} ~ ${cyc.end.getMonth() + 1}.${cyc.end.getDate()}</span></h2>${setupHint(st.profile.salary ? '수정' : '월급 입력', 'money')}</div>
           ${st.profile.salary ? mrow('월급', won(mg.salary)) + mrow('고정 지출 · 엄마 · 적금', '−' + won(mg.fixed)) + mrow('할부', '−' + won(mg.installments)) + mrow('생활비', '−' + won(mg.living)) + mrow('모닝커피', '−' + won(mg.coffee)) + '<div class="divider" style="margin:12px 0"></div>' + mrow('이번 달 여유', `<span style="${mg.margin < 0 ? 'color:var(--warn)' : ''}">${won(mg.margin)}</span>`, 1)
             : '<div class="empty-note">월급을 넣으면 이번 달 여유를 계산해요</div>'}</section>
-        <section class="sect"><div class="card-h"><h2 class="t-head">할부</h2>${setupHint(st.installments.length ? '관리' : '추가', 'installments')}</div>
+        <section class="card"><div class="card-h"><h2 class="t-head">할부</h2>${setupHint(st.installments.length ? '관리' : '추가', 'installments')}</div>
           ${inst.active.length ? `<div class="t-display" style="font-size:36px;line-height:44px">${K.fmtWon(inst.monthlyNow)}<span class="unit" style="font-size:15px;letter-spacing:0">원 / 월</span></div>
             ${light ? `<p class="t-callout c2" style="margin:6px 0">${K.ymLabel(light.ym)}부터 월 ${K.fmtWon(inst.monthlyNow - light.monthly)}원 가벼워져요</p>` : ''}
             ${inst.active.map(a => `<div class="li"><div class="grow"><div class="t-head ellip">${K.esc(a.inst.name || '할부')}</div><div class="t-cap1 c3">${a.remainingCount}번 남음${a.endYM ? ' · ' + K.ymLabel(a.endYM) + ' 끝' : ''}</div></div><div class="end t-callout">${K.fmtWon(a.monthly)}원</div></div>`).join('')}`
           : '<div class="empty-note">진행 중인 할부가 없어요</div>'}</section>
-        <section class="sect"><div class="card-h"><h2 class="t-head">${K.esc(sv.name || '적금')}</h2>${setupHint(sv.monthly ? '수정' : '설정', 'savings')}</div>
+        <section class="card"><div class="card-h"><h2 class="t-head">${K.esc(sv.name || '적금')}</h2>${setupHint(sv.monthly ? '수정' : '설정', 'savings')}</div>
           ${sv.monthly || sv.balance ? `<div class="t-display" style="font-size:36px;line-height:44px">${K.fmtWon(sv.balance)}<span class="unit" style="font-size:15px;letter-spacing:0">원</span></div>
             <p class="t-callout c2" style="margin-top:6px">매달 ${sv.day}일 ${K.fmtWon(sv.monthly)}원 · 2027년 말이면 ${won(svs.projectedYearEnd)}</p>` : '<div class="empty-note">적금을 설정하면 모인 금액이 보여요</div>'}</section>`;
     },

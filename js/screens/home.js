@@ -158,9 +158,11 @@
   function soonSection(st, now) {
     let l = C.money.paysSoon(st, now); if (!l.length) l = C.money.paysSoon(st, now, 31).slice(0, 1);
     if (!l.length) return '';
-    return `<section class="sect"><div class="card-h"><h2 class="t-head">곧 나가는 돈</h2><button class="btn btn-text btn-s" style="height:20px" data-go="#/money">전체 보기</button></div>
+    return `<section class="card"><div class="card-h"><h2 class="t-head">곧 나가는 돈</h2><button class="btn btn-text btn-s" style="height:20px" data-go="#/money">전체 보기</button></div>
       ${l.map(x => { const d = D.parseDay(x.date); return `<div class="li tap" data-go="#/money"><div class="pay-day"><b>${d.getDate()}</b><span>${D.WD[d.getDay()]}</span></div><div class="grow"><div class="t-callout ellip">${K.esc(x.name)}</div><div class="t-cap1 c3">${x.amount ? K.fmtWon(x.amount) + '원' : '금액은 그달마다 달라요'}${x.how === 'card' ? ' · 카드' : ''}</div></div><span class="badge ${x.dday ? 'n' : ''}">${x.dday ? 'D-' + x.dday : '오늘'}</span></div>`; }).join('')}</section>`;
   }
+
+  const tile = (go, label, value, note) => `<button class="card tile" data-go="${go}"><span class="t-head ellip">${K.esc(label)}</span><b class="${value.length > 9 ? 'long' : ''}">${value}</b><span class="t-cap1 c3 ellip">${K.esc(note)}</span></button>`;
 
   C.screens.home = {
     tab: true,
@@ -179,7 +181,7 @@
 
       return K.head({ title: D.label(now), action: K.gi('gear', '설정', 'data-go="#/settings"'), big: main.filter(c => c.done).length, unit: '/ ' + main.length, line: K.esc(cheer).replace(/\n/g, ' ') }) + `
         <div class="six">${main.map(c => `<button class="${c.done ? 'k' : ''}" data-chk="${c.id}" aria-pressed="${c.done}">${K.icon(c.done ? 'check' : c.icon)}<span>${K.esc(c.label)}</span></button>`).join('')}</div>
-        <section class="sect" style="margin-top:40px">
+        <section class="card" style="margin-top:36px">
           <div class="row" style="margin-bottom:12px"><h2 class="t-head">할 일</h2><span class="end">${K.gi('plus', '할 일 추가', 'id="tAdd"')}</span></div>
           ${morning ? `<div class="td"><span class="dot-y"></span><span class="grow t-callout">어젯밤 잘 잤어요?</span><button class="btn btn-s btn-primary" data-go="#/body/sleep/${t}">기록</button></div>` : ''}
           ${night ? `<div class="td"><span class="dot-o"></span><span class="grow t-callout">오늘 하루는 어땠어요?</span><button class="btn btn-s btn-primary" data-go="#/calendar/diary/${t}">쓰기</button></div>` : ''}
@@ -189,10 +191,12 @@
           ${!L.items.length && !L.carry.length && !extra.length && !morning && !night ? '<div class="empty-note" style="padding:4px 0">오늘 할 일을 하나만 적어봐요</div>' : ''}
         </section>
         ${soonSection(st, now)}
-        <button class="lk" data-go="#/calendar"><span>다음 일정</span><span class="v">${next ? K.esc(evTitle(next)) + ' · ' + ddayLabel(D.dday(now, next.date)) : '아직 없어요'}</span></button>
-        <button class="lk" data-go="#/money"><span>이번 주 남은 돈</span><span class="v">${K.fmtWon(wk.remaining)}원</span></button>
-        ${job ? `<button class="lk" data-go="#/goals/job"><span>${K.esc(job.title)}</span><span class="v">${job.due ? ddayLabel(D.dday(now, job.due)) : ''}</span></button>` : ''}
-        <button class="lk" data-go="#/goals"><span>올해 목표</span><span class="v">${goals}개</span></button>`;
+        <div class="tiles">
+          ${tile('#/calendar', '다음 일정', next ? ddayLabel(D.dday(now, next.date)) : '–', next ? evTitle(next) : '아직 없어요')}
+          ${tile('#/money', '이번 주 남은 돈', K.fmtWon(wk.remaining) + '원', wk.remaining < 0 ? '예산을 넘었어요' : '하루에 ' + K.fmtWon(C.money.perDay(wk.remaining, now)) + '원씩')}
+          ${job ? tile('#/goals/job', job.title, job.due ? ddayLabel(D.dday(now, job.due)) : '–', job.due ? (+job.due.slice(5, 7)) + '월 ' + (+job.due.slice(8)) + '일까지' : '기한 없음') : ''}
+          ${tile('#/goals', '올해 목표', goals + '개', '진행 중이에요')}
+        </div>`;
     },
     bind(root) {
       const t = todayKey();

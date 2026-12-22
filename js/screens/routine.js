@@ -89,10 +89,10 @@
   // ---------- 식물 ----------
   function plants(st) {
     const l = st.plants.list, now = new Date(), t = todayKey(), x = C.plants.summary(l, now), all = l.length && x.today.length === l.length;
-    const line = !l.length ? '키우는 화분을 추가해봐요' : all ? '모두 물을 마셨어요' : x.due.length ? `오늘 물 줄 화분이 ${x.due.length}개 있어요` : x.nextIn != null ? `다음 물 주는 날은 ${x.nextIn}일 뒤예요` : '물 준 화분을 눌러 체크해요';
+    const line = !l.length ? '키우는 화분을 추가해봐요' : all ? '모두 물을 마셨어요' : x.due.length ? `오늘 물 줄 화분이 ${x.due.length}개 있어요` : x.nextIn != null ? `다음 물 주는 날은 ${x.nextIn}일 뒤예요` : '아직 물 준 기록이 없어요';
     const tile = p => {
       const s = C.plants.status(p, now), done = s.last === t;
-      const sub = done ? '오늘 줬어요' : !s.last ? '눌러서 체크' : s.left > 0 ? s.left + '일 뒤' : s.left === 0 ? '오늘 물 줄 날' : -s.left + '일 지났어요';
+      const sub = done ? '오늘 줬어요' : !s.last ? '' : s.left > 0 ? s.left + '일 뒤' : s.left === 0 ? '오늘 물 줄 날' : -s.left + '일 지났어요';
       return `<button class="plant" data-w="${p.id}" aria-pressed="${done}" aria-label="${K.esc(p.name)} ${sub}">${C.plantArt(p.kind, done ? 'done' : s.due ? 'due' : '')}<b>${K.esc(p.name)}</b><span class="${s.due ? 'ca' : 'c3'}">${sub}</span></button>`;
     };
     return K.head({ tabs: K.tabs(TABS, TABS[2][0]), action: K.gi('gear', '화분 관리', 'id="add"'), big: x.today.length, unit: '/ ' + l.length, line }) +

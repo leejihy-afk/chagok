@@ -21,7 +21,7 @@
     const t = todayKey(), d = D.parseDay(sel), e = st.diary[sel];
     const evs = st.events.filter(x => x.date === sel).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     const state = x => x.status === 'cancelled' ? '취소' : x.status === 'done' ? '다녀옴' : x.time || '';
-    return `<section class="sect" style="padding-bottom:12px">
+    return `<section class="card">
       <div class="row" style="margin-bottom:14px"><h2 class="t-head">${sel === t ? '오늘' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + D.WD[d.getDay()] + '요일'}</h2></div>
       ${evs.map(x => `<button class="lk" data-ev="${x.id}"><span class="row ellip" style="font-weight:500"><i class="sq"></i><span class="ellip ${x.status === 'cancelled' ? 'td-done' : ''}">${K.esc(C.events.evTitle(x))}</span></span><span class="v" style="flex:none">${state(x)}</span></button>`).join('')}
       ${sel <= t ? `<div class="lk"><span class="row" style="font-weight:500"><i class="sq r"></i>${e && Number.isInteger(e.mood) ? K.MOODS[e.mood].k : sel === t ? '오늘의 기분' : '이날의 기분'}</span><button class="btn btn-s ${e ? 'btn-tertiary' : 'btn-primary'}" data-go="#/calendar/diary/${sel}">${e ? '일기 보기' : '일기 쓰기'}</button></div>`
@@ -40,7 +40,7 @@
       return K.head({
         title: '기분과 일정', action: K.gi('plus', '일정 추가', 'id="addEv"'), big: Number(viewYM.slice(5)), unit: '월' + (viewYM.slice(0, 4) !== String(now.getFullYear()) ? ' ' + viewYM.slice(0, 4) : ''), line,
         right: `<span class="opts"><button id="pm" aria-label="이전 달" class="on">${K.icon('back')}</button><button id="nm" aria-label="다음 달" class="on">${K.icon('right')}</button></span>`,
-      }) + grid(st, viewYM) + dayPanel(st) + (mm.total ? `<section class="sect"><div class="card-h"><h2 class="t-head">한 달 기분</h2><span class="t-cap1 c3">${mm.total}일 기록</span></div>
+      }) + grid(st, viewYM) + dayPanel(st) + (mm.total ? `<section class="card"><div class="card-h"><h2 class="t-head">한 달 기분</h2><span class="t-cap1 c3">${mm.total}일 기록</span></div>
           <div class="moodbar">${mm.top.map(x => `<i style="flex:${x.days};background:${K.MOODS[x.mood].c}"></i>`).join('')}</div>
           <div class="legend">${mm.top.map(x => `<span><i style="background:${K.MOODS[x.mood].c}"></i>${K.MOODS[x.mood].k} ${x.days}일</span>`).join('')}</div></section>` : '');
     },

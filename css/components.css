@@ -42,11 +42,24 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .empty-note{padding:14px 0;font-size:14px;line-height:21px;color:var(--text3)}
 
 /* surfaces: cards only where things belong together; everything else is split by hairlines */
-.card{border-radius:22px;padding:20px;margin-bottom:20px;position:relative;background:var(--card)}
+.card{border-radius:22px;padding:20px;margin-bottom:14px;position:relative;background:var(--card)}
+/* lists end flush with the card padding */
+.card>.li:last-child,.card>div:last-child>.li:last-child{padding-bottom:0}
+.card>.lk:last-child{margin-bottom:-14px}
+.card>.empty-note{padding:0}
+.lkc{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;font-size:15px;line-height:21px;font-weight:600;letter-spacing:-.2px}
+.lkc .v{font-weight:500;color:var(--text2)}
+.lkc + .li{margin-top:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{margin:0;padding:18px;text-align:left;min-width:0;display:block}
+.tile span{display:block}
+.tile b{display:block;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-1px;margin:22px 0 4px;white-space:nowrap}
+.tile b.long{font-size:19px}
+.sub + .card{margin-top:36px}
+.tile:last-child:nth-child(odd){grid-column:span 2}
+button.card:active{opacity:.65}
 .tap{cursor:pointer}
 .tap:active{opacity:.65}
-.sect{border-top:1px solid var(--line);padding:30px 0}
-.sect.first{border-top:0}
 .card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:8px;min-height:20px}
 .divider{height:1px;background:var(--line);margin:18px 0}
 .row{display:flex;align-items:center;gap:12px}
@@ -149,7 +162,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .td-done{color:var(--text3)!important;text-decoration:line-through}
 .dot-y{width:22px;height:22px;border-radius:50%;background:var(--yellow);flex:none}
 .dot-o{width:22px;height:22px;border-radius:50%;background:var(--orange);flex:none}
-.carry{background:var(--card);border-radius:18px;padding:14px 16px;margin:4px 0 14px}
+.carry{background:var(--bg);border-radius:18px;padding:14px 16px;margin:4px 0 14px}
+.card .carry .btn-tertiary{background:var(--off)}
 .carry .acts2{display:flex;gap:8px;margin-top:12px}
 .wdpick{display:flex;gap:6px;margin:10px 0 12px}
 .wdpick button{flex:1;aspect-ratio:1;border-radius:50%;font-size:14px;font-weight:500;background:var(--bg);color:var(--text2)}
@@ -170,7 +184,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 /* calendar */
 .blob{position:relative;display:block;flex:none}
 .blob svg{position:absolute;inset:0;width:100%;height:100%}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 7px;text-align:center;margin:28px 0 32px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 7px;text-align:center;margin:28px 0 30px}
 .cal .wd{font-size:12px;line-height:16px;font-weight:500;color:var(--text3)}
 .cal .d{padding:0;position:relative}
 .cal .c{display:block;aspect-ratio:1;border-radius:50%;background:var(--off);overflow:hidden}
@@ -215,11 +229,16 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 
 /* body */
 .stepline{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:140px;margin-top:28px}
-.stepline>div + div{border-left:1px solid var(--hair)}
 .stepline>div{display:flex;flex-direction:column;justify-content:flex-end}
 .stepline b{display:block;border-top:3px solid var(--text);text-align:center;padding-top:5px;font-size:12px;line-height:16px;font-weight:500;color:var(--text3)}
+.stepline b,.weeks4 b{position:relative}
+/* side lines run from each value down to the base; neighbours share one line */
+.stepline b::before,.stepline b::after,.weeks4 b::before,.weeks4 b::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--hair)}
+.stepline b::before,.weeks4 b::before{left:0}
+.stepline b::after,.weeks4 b::after{right:-1px}
+.stepline>:last-child b::after,.weeks4>:last-child b::after{right:0}
 .stepline .now b{border-color:var(--orange);color:var(--text)}
-.sleep{background:var(--yellow);color:var(--dark);padding:20px;margin:6px 0 16px}
+.sleep{background:var(--yellow);color:var(--dark);padding:20px}
 .sleep .top{display:flex;justify-content:space-between;gap:12px}
 .sleep .hrs{font-size:56px;line-height:56px;font-weight:200;letter-spacing:-3px;font-variant-numeric:proportional-nums}
 .sleep .bars7{display:grid;grid-template-columns:repeat(7,18px);height:138px;align-items:end;text-align:center;font-size:12px;line-height:16px;font-weight:500}
@@ -248,7 +267,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .pay-day span{display:block;font-size:11px;line-height:14px;color:var(--text3)}
 .li.pay.done{color:var(--text3)}
 .weeks4{display:grid;grid-template-columns:repeat(4,1fr);height:96px;align-items:end}
-.weeks4 b{display:block;border-top:3px solid var(--text);padding-top:5px;font-size:12px;line-height:16px;font-weight:500;color:var(--text3)}
+.weeks4 b{display:block;border-top:3px solid var(--text);padding:5px 0 0 8px;font-size:12px;line-height:16px;font-weight:500;color:var(--text3)}
 .weeks4 .now b{border-color:var(--orange);color:var(--text)}
 
 /* ===== record screens ===== */

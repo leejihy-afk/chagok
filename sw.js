@@ -1,6 +1,6 @@
 // On each release bump CACHE here and ?v= in index.html together, so old and new files never mix.
 // Offline cache. Network-first so updates show up on next open; cache is the fallback.
-const CACHE = 'chagok-v8';
+const CACHE = 'chagok-v9';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/components.css',
